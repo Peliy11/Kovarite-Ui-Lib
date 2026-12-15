@@ -1,49 +1,46 @@
 # Kovarite UI 2.0
 
-A Roblox UI library with optional theme artwork, searchable controls, mobile navigation and named profiles. You decide which tabs and settings appear.
+**[Start here](Documentation.md#starter)** · [Copy a control](Documentation.md#snippets) · [Already have UI?](ClientGuide.md) · [Reference](Reference.md) · [Offline guide](https://github.com/Peliy11/Kovarite-Ui-Lib/raw/refs/heads/main/Kovarite-Guide.html)
 
-![Appearance page in the Lunar theme](assets/Appearance.png)
+Build a Roblox window with your own tabs and controls. Themes, search and saved profiles are optional.
 
-[Build your own UI](ClientGuide.md) · [Developer guide](Documentation.md) · [Small example](Example.lua) · [Studio model](KovariteStudio.rbxmx) · [MIT license](LICENSE)
+![Kovarite appearance settings with the Lunar theme](assets/Appearance.png)
 
-## Roblox Studio
+## Your first window
 
-Insert [KovariteStudio.rbxmx](KovariteStudio.rbxmx) under **StarterPlayer → StarterPlayerScripts** and press Play. The folder contains a ModuleScript and a separate example LocalScript. Replace the LocalScript with your own layout to start fresh.
+1. Insert the [Studio model](KovariteStudio.rbxmx) under **StarterPlayer → StarterPlayerScripts**.
+2. Open **KovariteStudio → StudioDemo**. Replace the demo code with the starter below. Leave the **Kovarite** ModuleScript beside it.
+3. Press **Play**, then click **Say hello**. You should see **Your UI works.**
 
 ```lua
 local UI = require(script.Parent:WaitForChild("Kovarite"))
-local window = UI:CreateWindow({Title = "My UI", Theme = "Lunar", Glass = true, ConfigKey = "MyUI"})
 
--- Add your project controls here.
-local home = window:AddTab("Home", "layout-dashboard")
-local panel = home:AddSection({Title = "General", Side = "Full"})
+local Window = UI:CreateWindow({
+    Title = "My UI",
+    Theme = "Lunar",
+    ConfigKey = "MyUI",
+})
 
--- Optional settings
-window:AddTab("Appearance", "palette"):AddAppearance()
-window:AddTab("Colors", "droplet"):AddThemeGrid(true)
+local Home = Window:AddTab("Home", "layout-dashboard")
+local Box = Home:AddSection({Title = "General", Side = "Full"})
+
+Box:AddButton({
+    Title = "Say hello",
+    Callback = function()
+        UI:Success("Hello!", "Your UI works.", 3)
+    end,
+})
 ```
 
-Choose **Alpine**, **Ember**, **Lunar** or **Aurora** for artwork and matching accents. The other 16 themes use solid colors. Glass, stars and theme artwork stay inside the UI. Press **Ctrl+K** to search and **Insert** to minimize.
+[Add a toggle](Documentation.md#toggle) · [Add a slider](Documentation.md#slider) · [Choose themes](Documentation.md#themes) · [Save profiles](Documentation.md#profiles) · [Customize loading](Documentation.md#loading-screen)
 
-## Other client environments
+## Examples
 
-[Example.lua](Example.lua) imports a [pinned library revision](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/5e4f04938e570cae15c5948b3fb056316710f2c1/Library.lua) in clients that support HTTP and source loading. [Loader.lua](Loader.lua) includes the optional loading screen setup. Review the source before running it.
+- [Starter](examples/Quickstart.client.luau) opens a single Home tab.
+- [Studio demo](StudioDemo.client.luau) shows appearance and profile settings.
+- [Five-tab example](examples/ArsenalUI.client.luau) shows custom previews and navigation.
 
-## Profiles
-
-Save a named config, select it and click **Set as autoload**. The next time the UI starts, it restores that snapshot. Click **Update config** after making changes. **Clear autoload** keeps the saved profile.
-
-With `isfile`, `readfile` and `writefile` available, the example stores profiles in `Kovarite_MyUI.json`. Studio uses temporary storage and displays **Session only**. Autoload reads settings from JSON. It never runs code from that file.
-
-## Raw files
-
-| File | Purpose |
-| --- | --- |
-| [Library.lua](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua) | Latest library, no demo |
-| [Example.lua](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Example.lua) | Small working project, pinned dependency |
-| [Loader.lua](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Loader.lua) | Appearance and profiles example, pinned dependency |
-| [Documentation.md](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Documentation.md) | API guide |
-
+[Library source](Library.lua) · [Download Studio model](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/KovariteStudio.rbxmx) · [MIT license](LICENSE)
 
 ## Credits
 

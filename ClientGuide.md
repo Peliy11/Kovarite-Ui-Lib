@@ -1,123 +1,53 @@
-# Kovarite 2.0 · Build your own client UI
+# Already loaded Kovarite?
 
-Start here when your project already has a Kovarite library object named `UI`. The example works with the same object returned by the Studio ModuleScript. It covers the UI API after loading. Executor setup and injection are outside this guide.
+[First time? Start here](Documentation.md#starter) · [All controls](Documentation.md#snippets) · [Reference](Reference.md)
 
-## Which object do I have?
+## I have UI
 
-| What you have | What to do next |
-| --- | --- |
-| The library object, `UI` | Use the full example below. You choose every tab. |
-| An existing `Window` and `UI` | Start at `local Home` below. Skip the call to `CreateWindow`. |
-| The bundled demo | It already builds a window and returns `window, ui` in that order. To customize its source, add your tabs before its final return. |
-
-Keep the variable names consistent. Luau treats `ui` and `UI` as different names.
-
-## Build a working settings page
-
-This example puts a notification preference and a preview button on Home. Drag the slider, then click **Preview message** to see the duration change. Turn off **Show messages** to suppress the preview.
+If your project already has the library in a variable named `UI`, paste this directly below it. If you called it `Library`, add `local UI = Library` first.
 
 ```lua
--- UI is the library object your project already loaded.
 local Window = UI:CreateWindow({
-    Title = "Atlas",
-    ConfigKey = "AtlasUI",
+    Title = "My UI",
     Theme = "Lunar",
-    Glass = true,
-    MobileButton = game:GetService("UserInputService").TouchEnabled,
+    ConfigKey = "MyUI",
 })
 
-local Home = Window:AddTab("Home", "home")
-local Messages = Home:AddSection({
-    Title = "Notifications",
-    Side = "Full",
-    Icon = "bell",
-})
+local Home = Window:AddTab("Home", "layout-dashboard")
+local Box = Home:AddSection({Title = "General", Side = "Full"})
 
-Messages:AddToggle({
-    Title = "Show messages",
-    Flag = "messagesEnabled",
-    Style = "Switch",
-    Default = true,
-})
-
-Messages:AddSlider({
-    Title = "Duration",
-    Flag = "messageSeconds",
-    Min = 1,
-    Max = 10,
-    Increment = 1,
-    Default = 3,
-    Suffix = "s",
-})
-
-Messages:AddButton({
-    Title = "Preview message",
+Box:AddButton({
+    Title = "Say hello",
     Callback = function()
-        if UI.Flags.messagesEnabled then
-            UI:Success("Atlas", "Your settings are working.", UI.Flags.messageSeconds)
-        end
+        UI:Success("Hello!", "Your UI works.", 3)
     end,
 })
-
--- Each extra tab is optional.
-Window:AddTab("Appearance", "palette"):AddAppearance()
-Window:AddTab("Colors", "droplet"):AddThemeGrid(true)
-
-local Profiles = Window:AddTab("Profiles", "folder-open")
-Profiles:AddSection({Title = "Saved configs", Side = "Full"}):AddConfigManager()
 ```
 
-To add another feature, create a section on `Home` or call `Window:AddTab` with a new name. Give each saved control a unique flag. Avoid the reserved prefixes `_ui` and `_config`.
+Click **Say hello** to test it. Paste [another control](Documentation.md#snippets) underneath.
 
-## Change the look
+## I already have a window
 
-| Goal | Code |
-| --- | --- |
-| Switch artwork and accent together | `UI:SetTheme("Aurora")` |
-| Use a solid theme | `UI:SetTheme("Dusk")` |
-| Adjust image opacity | `Window:SetBackgroundOpacity(0.35)` |
-| Return to theme artwork after a custom image | `Window:SetBackground(nil)` |
-| Enable stars | `Window:SetStars(true)` |
-| Minimize or reopen | `Window:Toggle()` |
-| Close and disconnect the UI | `UI:Destroy()` |
-
-Alpine, Ember, Lunar and Aurora include artwork. For only the four image choices, replace `:AddAppearance()` with `:AddThemeGallery()`. Use **Ctrl+K** to search and **Insert** to toggle the window.
-
-## Optional startup screen
-
-Insert this field **inside the existing CreateWindow options**, just below `Glass = true,`. Change the title, author and steps to match your project.
+If your script already created `Window`, add just this part before the script's final `return`. If the variable is named `window`, use `local Window = window` first. Luau names are case-sensitive.
 
 ```lua
-Loading = {
-    Enabled = true,
-    Title = "Atlas",
-    Subtitle = "by YourName",
-    GameName = game.Name,
-    PlaceId = game.PlaceId,
-    Cover = "theme",
-    ShowSidebar = true,
-    SidebarTitle = "Startup",
-    StepTime = 0.6,
-    Steps = {"Preparing interface", "Applying theme", "Opening Atlas"},
-},
+local Home = Window:AddTab("Home", "layout-dashboard")
+local Box = Home:AddSection({Title = "General", Side = "Full"})
+
+Box:AddLabel("Ready")
 ```
 
-Text steps display progress labels. For actual setup work, replace a string with a table such as `{Title = "Prepare icons", Run = prepareIcons}` after defining the function. Use `Window:PreviewLoading()` to replay the visuals without repeating setup.
+## I have a section
 
-## Save and restore preferences
+If you named your section `Section`, write `local Box = Section`. You can now paste any [control](Documentation.md#controls) that starts with `Box:`.
 
-1. Open **Profiles**, enter a name and choose **Save config**.
-2. Select the saved profile and choose **Set as autoload**.
-3. After changing preferences, choose **Update config** to replace that snapshot.
+## Which file do I need?
 
-Autoload restores saved values when the UI starts. It never starts the script itself. Keep `ConfigKey` and the control flags stable across launches. Register controls before yielding so the library can find them during restoration.
-
-Check `print(UI:StorageLabel())` after creating the window.
-
-| Result | Meaning |
+| File | What it gives you |
 | --- | --- |
-| A filename | The library selected a profile file. Check persistence by reopening the UI. |
-| Session only | Settings are temporary. This is expected in Studio. |
-| Unreadable file · writes disabled | Kovarite stopped writes to protect existing data. Preserve a copy before making repairs. |
+| [Library.lua](Library.lua) | The UI object. You decide which windows and controls to create. |
+| [Quickstart.client.luau](examples/Quickstart.client.luau) | A complete Studio starter with a button. |
+| [StudioDemo.client.luau](StudioDemo.client.luau) | A longer example with loading steps, themes and profiles. |
+| `Loader.lua` | A complete demo that already creates a window and returns `window, ui` in that order. |
 
-For a quick check, save a five-second duration, change it to one second, and choose **Load config**. The slider should return to five seconds. A separate relaunch test confirms whether the host retains the profile across sessions.
+Use one library instance per window. If you see the demo tabs alongside your own, check which example you started from.
