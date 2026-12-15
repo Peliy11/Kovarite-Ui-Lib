@@ -4,7 +4,7 @@ A Roblox UI library with optional theme artwork, searchable controls, mobile nav
 
 ![Appearance page in the Lunar theme](assets/Appearance.png)
 
-[Developer guide](Documentation.md) · [Small example](Example.lua) · [Studio model](KovariteStudio.rbxmx) · [MIT license](LICENSE)
+[Build your own UI](ClientGuide.md) · [Developer guide](Documentation.md) · [Small example](Example.lua) · [Studio model](KovariteStudio.rbxmx) · [MIT license](LICENSE)
 
 ## Roblox Studio
 

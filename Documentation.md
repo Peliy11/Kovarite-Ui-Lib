@@ -1,6 +1,6 @@
 # Kovarite UI • Developer guide
 
-[Quick start](README.md) · [Example](Example.lua) · [Studio demo](StudioDemo.client.luau)
+[Already loaded the library?](ClientGuide.md) · [Quick start](README.md) · [Example](Example.lua) · [Studio demo](StudioDemo.client.luau)
 
 ## 1. Load one library instance
 
