@@ -13,7 +13,7 @@ local UI = require(script.Parent:WaitForChild("Kovarite"))
 For clients with HTTP and source loading, use this line instead. The commit is pinned to the tested library version.
 
 ```lua
-local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/e756243b43c70b5fb6bb09877c367a7d78fd876c/Library.lua"))()
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/5e4f04938e570cae15c5948b3fb056316710f2c1/Library.lua"))()
 ```
 
 Use one window and one config namespace per library instance. Loading the library alone creates no window.
@@ -33,6 +33,7 @@ local window = UI:CreateWindow({
     MobileButton = game:GetService("UserInputService").TouchEnabled,
     Loading = {
         Enabled = true,
+        Cover = "theme",
         Title = "Atlas",
         Subtitle = "by YourName",
         GameName = "My game",
@@ -54,6 +55,28 @@ local window = UI:CreateWindow({
 Omit `Loading` for immediate startup. With `Enabled = false`, setup callbacks still run without the visuals or minimum delays. `ShowSidebar = false` hides the steps panel. Set `Details` to override the game and place line. `Icon` accepts a bundled name or a Roblox image ID. `FinishedText` changes the final message.
 
 Startup runs on a deferred task. Create controls immediately after the window, before yielding, so they are registered when profiles load. Steps run sequentially and wait for each callback to return. A thrown error stops startup and closes the UI. `window:PreviewLoading()` replays the visuals without running those callbacks.
+
+Set `Loading.Cover = "theme"` to use the current theme artwork, or supply an image asset ID. For an atlas use `CoverOffset` and `CoverSize` as Vector2 values. The startup screen uses the initial theme before profile restoration. A preview uses the active theme.
+
+### Appearance
+
+```lua
+local appearance = window:AddTab("Appearance", "palette")
+appearance:AddAppearance()
+window:AddTab("Colors", "droplet"):AddThemeGrid(true)
+```
+
+`AddAppearance()` adds an illustrated gallery, image opacity, glass, stars, motion, menu shortcut and preview controls. Call it once per window. Reserve flags beginning with `_ui` when using it. To build a custom settings page, call `tab:AddThemeGallery()` alone. `tab:AddThemeGrid()` lists every theme and `tab:AddThemeGrid(true)` lists solid themes only.
+
+| Window option | Behavior |
+| --- | --- |
+| `Theme = "Lunar"` | Theme artwork, colors and logo accent. Alpine, Ember and Aurora also include art. |
+| `ThemeStatus = true` | Show the active theme in the footer. Otherwise use `Status`, `window:SetStatus(text)` and `window:GetStatus()`. |
+| `Background` | Override the theme image with a Roblox asset ID. Use `window:SetBackground(nil)` to follow the theme again. Choosing a gallery image also clears the override. |
+| `BackgroundOpacity = 0.48` | Range 0–1. Adjust with `window:SetBackgroundOpacity(value)`. |
+| `Glass = true` | Translucent panels. Screen blur requires a separate opt-in with `UI:SetGlassBlur(true)`. |
+
+Use `UI.ReducedMotion = true` to skip window bounce and theme sweeps. Ctrl+K opens search. Use `tab:AddGallery({Items = {{Title = "One", Image = 123}, {Title = "Two", Image = 456}}, Flag = "choice", Callback = print})` for a custom image picker. Replace the sample IDs with your assets. Each item accepts an optional `Offset` and `Size` for cropping. The returned picker supports `:Get()` and `:Set(title, silent)`.
 
 ### Logo
 
@@ -160,4 +183,4 @@ Only registered values are restored. Reserve names beginning with `_config`. Col
 | `UI:Success("Saved", "Profile updated", 3)` | Show a temporary notification |
 | `UI:Destroy()` | Disconnect listeners and remove the UI |
 
-Set `Animations = false` to skip the window pop. The default shortcuts are Insert and Right Shift. Use `ToggleKey = Enum.KeyCode.F4` to replace them. Themes include Dusk, Rose, Crimson, Onyx, Dark, Darker, Light, Aqua, Lagoon, Amethyst, Emerald, Toxic and Noir. Inspect `UI.Icons` for available icon names.
+Set `Animations = false` to skip the window pop. The default shortcuts are Insert and Right Shift. Use `ToggleKey = Enum.KeyCode.F4` to replace them. Themes include Dusk, Rose, Crimson, Onyx, Dark, Darker, Light, Aqua, Lagoon, Amethyst, Emerald, Toxic, Noir, Solar, Frost, Sage, Alpine, Ember, Lunar and Aurora. Inspect `UI.Icons` for available icon names.

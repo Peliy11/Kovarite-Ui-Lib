@@ -1,40 +1,39 @@
-<img src="assets/Wordmark.png" alt="Kovari" width="108">
+# Kovarite UI 2.0
 
-# Kovarite UI
+A Roblox UI library with optional theme artwork, searchable controls, mobile navigation and named profiles. You decide which tabs and settings appear.
 
-A Roblox client UI library with searchable controls, collapsible sections, animated windows, theme switching and named profiles.
+![Appearance page in the Lunar theme](assets/Appearance.png)
 
-[Documentation](Documentation.md) · [Small example](Example.lua) · [Full demo](Loader.lua) · [MIT license](LICENSE)
+[Developer guide](Documentation.md) · [Small example](Example.lua) · [Studio model](KovariteStudio.rbxmx) · [MIT license](LICENSE)
 
-## Start here
+## Roblox Studio
 
-For a new UI, copy [Example.lua](Example.lua). The first line loads **only the library**. The rest creates the window and controls. Change `ConfigKey` to a unique name for your project.
+Insert [KovariteStudio.rbxmx](KovariteStudio.rbxmx) under **StarterPlayer → StarterPlayerScripts** and press Play. The folder contains a ModuleScript and a separate example LocalScript. Replace the LocalScript with your own layout to start fresh.
 
 ```lua
-local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/e756243b43c70b5fb6bb09877c367a7d78fd876c/Library.lua"))()
+local UI = require(script.Parent:WaitForChild("Kovarite"))
+local window = UI:CreateWindow({Title = "My UI", Theme = "Lunar", Glass = true, ConfigKey = "MyUI"})
 
-local window = UI:CreateWindow({Title = "My hub", ConfigKey = "MyHub"})
-local tab = window:AddTab("Home", "layout-dashboard")
-local card = tab:AddSection({Title = "General", Side = "Full"})
+-- Add your project controls here.
+local home = window:AddTab("Home", "layout-dashboard")
+local panel = home:AddSection({Title = "General", Side = "Full"})
 
-card:AddToggle({
-    Title = "Show stars", Flag = "stars", Default = true, Style = "Switch",
-    Callback = function(on) window:SetStars(on) end,
-})
-
-local settings = window:AddTab("Settings", "settings")
-settings:AddSection({Title = "Profiles", Side = "Full"}):AddConfigManager()
+-- Optional settings
+window:AddTab("Appearance", "palette"):AddAppearance()
+window:AddTab("Colors", "droplet"):AddThemeGrid(true)
 ```
 
-The first line targets a client environment with HTTP and Luau source loading. It runs code from a specific library revision. Review the [pinned source](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/e756243b43c70b5fb6bb09877c367a7d78fd876c/Library.lua) before using it.
+Choose **Alpine**, **Ember**, **Lunar** or **Aurora** for artwork and matching accents. The other 16 themes use solid colors. Glass, stars and theme artwork stay inside the UI. Press **Ctrl+K** to search and **Insert** to minimize.
 
-**Roblox Studio** — Put [Library.lua](Library.lua) in a ModuleScript called `Kovarite` next to your LocalScript under StarterPlayerScripts. Replace the first line above with `local UI = require(script.Parent:WaitForChild("Kovarite"))`. For the complete demo, use [StudioDemo.client.luau](StudioDemo.client.luau) as the LocalScript.
+## Other client environments
+
+[Example.lua](Example.lua) imports a [pinned library revision](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/5e4f04938e570cae15c5948b3fb056316710f2c1/Library.lua) in clients that support HTTP and source loading. [Loader.lua](Loader.lua) includes the optional loading screen setup. Review the source before running it.
 
 ## Profiles
 
 Save a named config, select it and click **Set as autoload**. The next time the UI starts, it restores that snapshot. Click **Update config** after making changes. **Clear autoload** keeps the saved profile.
 
-With `isfile`, `readfile` and `writefile` available, the example stores profiles in `Kovarite_MyHub.json`. Studio uses temporary storage and displays **Session only**. Autoload reads settings from JSON. It never runs code from that file.
+With `isfile`, `readfile` and `writefile` available, the example stores profiles in `Kovarite_MyUI.json`. Studio uses temporary storage and displays **Session only**. Autoload reads settings from JSON. It never runs code from that file.
 
 ## Raw files
 
@@ -42,10 +41,9 @@ With `isfile`, `readfile` and `writefile` available, the example stores profiles
 | --- | --- |
 | [Library.lua](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua) | Latest library, no demo |
 | [Example.lua](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Example.lua) | Small working project, pinned dependency |
-| [Loader.lua](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Loader.lua) | Full visuals demo, pinned dependency |
+| [Loader.lua](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Loader.lua) | Appearance and profiles example, pinned dependency |
 | [Documentation.md](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Documentation.md) | API guide |
 
-The full demo changes local camera and lighting settings. Use the window’s close button to restore them. Insert or Right Shift minimizes and reopens the window.
 
 ## Credits
 
