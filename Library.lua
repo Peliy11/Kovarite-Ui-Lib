@@ -100,7 +100,7 @@ local TextService = game:GetService("TextService")
 
 local function C(r, g, b) return Color3.fromRGB(r, g, b) end
 
-local INTRO_ICON = "rbxassetid://10709761813"
+local DEFAULT_LOGO = "kovarite"
 
 local Themes = {
 	Crimson = { Window = C(19, 19, 19), Side = C(14, 14, 14), Panel = C(17, 17, 17), Card = C(13, 13, 13), Element = C(27, 27, 27), Hover = C(38, 38, 38), Border = C(7, 7, 7), Accent = C(255, 24, 24), Text = C(240, 240, 240), Sub = C(112, 112, 112), Off = C(34, 34, 34) },
@@ -131,7 +131,7 @@ Themes.Dusk = {
 local ThemeOrder = { "Dusk", "Rose", "Crimson", "Onyx", "Dark", "Darker", "Light", "Aqua", "Lagoon", "Amethyst", "Emerald", "Toxic", "Noir" }
 
 local Kovarite = {
-	Version = "1.0.0",
+	Version = "1.0.1",
 	Flags = {},
 	Options = {},
 	ThemeName = "Dusk",
@@ -249,6 +249,7 @@ function Kovarite:SetGlassBlur(v)
 end
 
 local IconAssets = {
+	["kovarite"] = "rbxassetid://116061967761553",
 	["activity"] = "rbxassetid://10709752035",
 	["align-justify"] = "rbxassetid://10709759610",
 	["aperture"] = "rbxassetid://10709761813",
@@ -3068,7 +3069,7 @@ function Kovarite:_Prune()
 end
 
 -- Optional startup flow. Preview uses the same labels without executing callbacks.
-local function runLoading(gui, title, cfg, preview)
+local function runLoading(gui, title, cfg, preview, logo)
 	cfg = type(cfg)=="table" and cfg or {Enabled=cfg==true}
 	local shown = preview or cfg.Enabled~=false
 	local steps = cfg.Steps or {}
@@ -3115,7 +3116,8 @@ local function runLoading(gui, title, cfg, preview)
 		fit()
 		New("UIGradient",{Rotation=78,Color=ColorSequence.new(T.Side:Lerp(T.Accent,.21),T.Side),Parent=left})
 		left.BackgroundColor3=Color3.new(1,1,1)
-		Icon(left,cfg.Icon or "aperture",34,"Accent",{Position=px(135,22)})
+		local mark=cfg.Icon or logo or DEFAULT_LOGO
+		Icon(left,mark,44,mark==DEFAULT_LOGO and "Text" or "Accent",{Position=px(130,15),ScaleType=Enum.ScaleType.Fit})
 		caption(left,cfg.Title or title,12,62,280,36,24,T.Text,true,true)
 		caption(left,cfg.Subtitle or "",12,100,280,22,13,T.Text,true,false)
 		local details=cfg.Details
@@ -3311,26 +3313,16 @@ function Kovarite:CreateWindow(o)
 		Position = UDim2.fromOffset(18, 0), Size = UDim2.new(1, -18, 1, 0), Font = o.LogoFont or T.FontBold,
 		TextSize = 22, TextColor3 = "$Accent",
 	})
-	local brand=Icon(logoClip,"aperture",25,"Accent",{Position=UDim2.fromOffset(18,19)})
-	logoText.Position=UDim2.fromOffset(52,0)
-	logoText.Size=UDim2.new(1,-54,1,0)
 	local logoFull = TC(o.Title or o.Name or "Kovarite")
-	local logoImg = New("ImageLabel", {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(36, 36),
-		BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Visible = false, Parent = logoClip,
+	local mark=o.Logo or DEFAULT_LOGO
+	local brand=Icon(logoClip,mark,30,mark==DEFAULT_LOGO and "Text" or "Accent",{
+		Name="Brand",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(31,32),ScaleType=Enum.ScaleType.Fit,
 	})
-	local logoImgOk = false
 	local function applyLogo()
-		local showImg = collapsed and logoImgOk
-		brand.Visible=not showImg
-		logoImg.ImageColor3=T.Accent
-		logoImg.Visible=showImg
-		logoText.Visible = not showImg
+		brand.Position=collapsed and UDim2.fromScale(.5,.5) or UDim2.fromOffset(31,32)
+		brand.Size=collapsed and UDim2.fromOffset(34,34) or UDim2.fromOffset(30,30)
+		logoText.Visible=not collapsed
 	end
-	task.spawn(function()
-		logoImgOk = loadIcon(logoImg, INTRO_ICON)
-		applyLogo()
-	end)
 
 	local profileH = o.Profile ~= false and 56 or 0
 	local profileInfo
@@ -4594,7 +4586,7 @@ function Kovarite:CreateWindow(o)
 	end
 
 	local function startup(preview)
-		local ok,result=pcall(runLoading,gui,o.Title or o.Name or "Kovarite",o.Loading,preview)
+		local ok,result=pcall(runLoading,gui,o.Title or o.Name or "Kovarite",o.Loading,preview,o.Logo)
 		if not gui.Parent then return end
 		if not ok then warn("Loading screen error",result) end
 		if not ok or result==false then Kovarite:Destroy() return end
