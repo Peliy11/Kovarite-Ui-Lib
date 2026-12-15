@@ -131,7 +131,7 @@ Themes.Dusk = {
 local ThemeOrder = { "Dusk", "Rose", "Crimson", "Onyx", "Dark", "Darker", "Light", "Aqua", "Lagoon", "Amethyst", "Emerald", "Toxic", "Noir" }
 
 local Kovarite = {
-	Version = "1.0.1",
+	Version = "1.0.2",
 	Flags = {},
 	Options = {},
 	ThemeName = "Dusk",
@@ -3069,6 +3069,33 @@ function Kovarite:_Prune()
 end
 
 -- Optional startup flow. Preview uses the same labels without executing callbacks.
+-- The K's upper flourish sits between two diagonal gaps in the transparent
+-- artwork. Tint that region independently of the two overlapping body masks.
+local function BrandIcon(parent,mark,size,props)
+	if mark~=DEFAULT_LOGO then return Icon(parent,mark,size,"Accent",props) end
+	-- Compensate for the lavender pixels in the source so Dusk isn't tinted twice.
+	local function accent()
+		local c=T.Accent
+		return Color3.new(c.R*1.57,c.G*1.79,c.B*1.02)
+	end
+	props.ImageColor3=accent()
+	local root=Icon(parent,mark,size,"Accent",props)
+	Kovarite:_AddPaint(function() root.ImageColor3=accent() end,root)
+	local function body(angle,offset)
+		local part=Icon(root,mark,size,"Text",{Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Fit})
+		New("UIGradient",{
+			Rotation=angle, Offset=offset, Parent=part,
+			Transparency=NumberSequence.new({
+				NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.497,0),
+				NumberSequenceKeypoint.new(.503,1),NumberSequenceKeypoint.new(1,1),
+			}),
+		})
+	end
+	body(28.81,Vector2.new(-.126,0))
+	body(-112.78,Vector2.new(0,-.111))
+	return root
+end
+
 local function runLoading(gui, title, cfg, preview, logo)
 	cfg = type(cfg)=="table" and cfg or {Enabled=cfg==true}
 	local shown = preview or cfg.Enabled~=false
@@ -3117,7 +3144,7 @@ local function runLoading(gui, title, cfg, preview, logo)
 		New("UIGradient",{Rotation=78,Color=ColorSequence.new(T.Side:Lerp(T.Accent,.21),T.Side),Parent=left})
 		left.BackgroundColor3=Color3.new(1,1,1)
 		local mark=cfg.Icon or logo or DEFAULT_LOGO
-		Icon(left,mark,44,mark==DEFAULT_LOGO and "Text" or "Accent",{Position=px(130,15),ScaleType=Enum.ScaleType.Fit})
+		BrandIcon(left,mark,64,{Position=px(120,4),ScaleType=Enum.ScaleType.Fit})
 		caption(left,cfg.Title or title,12,62,280,36,24,T.Text,true,true)
 		caption(left,cfg.Subtitle or "",12,100,280,22,13,T.Text,true,false)
 		local details=cfg.Details
@@ -3315,12 +3342,12 @@ function Kovarite:CreateWindow(o)
 	})
 	local logoFull = TC(o.Title or o.Name or "Kovarite")
 	local mark=o.Logo or DEFAULT_LOGO
-	local brand=Icon(logoClip,mark,30,mark==DEFAULT_LOGO and "Text" or "Accent",{
+	local brand=BrandIcon(logoClip,mark,46,{
 		Name="Brand",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(31,32),ScaleType=Enum.ScaleType.Fit,
 	})
 	local function applyLogo()
 		brand.Position=collapsed and UDim2.fromScale(.5,.5) or UDim2.fromOffset(31,32)
-		brand.Size=collapsed and UDim2.fromOffset(34,34) or UDim2.fromOffset(30,30)
+		brand.Size=collapsed and UDim2.fromOffset(48,48) or UDim2.fromOffset(46,46)
 		logoText.Visible=not collapsed
 	end
 
@@ -3530,8 +3557,8 @@ function Kovarite:CreateWindow(o)
 		else
 			logoText.Text = logoFull
 			logoText.TextXAlignment = Enum.TextXAlignment.Left
-			logoText.Position = UDim2.fromOffset(52, 0)
-			logoText.Size = UDim2.new(1, -54, 1, 0)
+			logoText.Position = UDim2.fromOffset(60, 0)
+			logoText.Size = UDim2.new(1, -62, 1, 0)
 		end
 		applyLogo()
 		if profileInfo then profileInfo.Visible = not collapsed end
