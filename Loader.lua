@@ -1,6 +1,6 @@
--- Kovarite UI v1.0.0 | Runs the example with the library pinned to 29d1236447d8c061148016ec0f0b405f57cbca55.
+-- Kovarite UI v1.0.2 | Runs the example with the library pinned to e756243b43c70b5fb6bb09877c367a7d78fd876c.
 -- For your own UI, use the first line of Example.lua and build your window there.
-local ui = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/29d1236447d8c061148016ec0f0b405f57cbca55/Library.lua"))()
+local ui = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/e756243b43c70b5fb6bb09877c367a7d78fd876c/Library.lua"))()
 local lighting = game:GetService("Lighting")
 local cam = workspace.CurrentCamera
 local original = {Fov=cam.FieldOfView,Time=lighting.ClockTime,Exposure=lighting.ExposureCompensation,Shadows=lighting.GlobalShadows}
@@ -13,7 +13,7 @@ local loading = {
     PlaceId = game.PlaceId, -- 0 for an unpublished place
     ShowPlaceId = true,
     -- Details = "Any custom line of text", -- replaces game and ID
-    Icon = "aperture",
+    Icon = "kovarite",
     ShowSidebar = true,
     SidebarTitle = "Startup steps",
     FinishedText = "Ready",

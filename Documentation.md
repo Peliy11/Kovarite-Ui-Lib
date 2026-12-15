@@ -13,7 +13,7 @@ local UI = require(script.Parent:WaitForChild("Kovarite"))
 For clients with HTTP and source loading, use this line instead. The commit is pinned to the tested library version.
 
 ```lua
-local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/29d1236447d8c061148016ec0f0b405f57cbca55/Library.lua"))()
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/e756243b43c70b5fb6bb09877c367a7d78fd876c/Library.lua"))()
 ```
 
 Use one window and one config namespace per library instance. Loading the library alone creates no window.
@@ -54,6 +54,10 @@ local window = UI:CreateWindow({
 Omit `Loading` for immediate startup. With `Enabled = false`, setup callbacks still run without the visuals or minimum delays. `ShowSidebar = false` hides the steps panel. Set `Details` to override the game and place line. `Icon` accepts a bundled name or a Roblox image ID. `FinishedText` changes the final message.
 
 Startup runs on a deferred task. Create controls immediately after the window, before yielding, so they are registered when profiles load. Steps run sequentially and wait for each callback to return. A thrown error stops startup and closes the UI. `window:PreviewLoading()` replays the visuals without running those callbacks.
+
+### Logo
+
+The default Kovarite mark uses the theme's accent for the top streak and its text color for the body. The sidebar uses a 46 px icon, 48 px when collapsed. The loading screen uses 64 px. To change the mark, set `Logo` in `CreateWindow` to an icon name or numeric Roblox asset ID. Set `Loading.Icon` separately to override it during startup. Custom icons receive a single accent tint.
 
 ## 3. Lay out controls
 
