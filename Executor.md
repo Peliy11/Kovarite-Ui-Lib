@@ -2,20 +2,30 @@
 
 [Quick start](#quick-start) · [Existing window](#existing-window) · [Compatibility](#compatibility) · [Working example](#build-a-working-settings-page) · [Loading screen](#optional-startup-screen) · [Profiles](#save-and-restore-preferences) · [All controls](Documentation.md#snippets)
 
-These examples start after your project has loaded Kovarite. Choose the row that matches your script.
+## Library loadstring
+
+```lua
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/50312729ec13da505daf8f02793cbf7ca6e6d9fb/Library.lua"))()
+```
+
+This line downloads and runs the [pinned Kovarite 2.1 source](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/50312729ec13da505daf8f02793cbf7ca6e6d9fb/Library.lua). It gives you `UI` without opening the demo. Review the source before running it. For Studio, use the [ModuleScript starter](Documentation.md#starter).
+
+**Use the import once.** Both complete examples below include it.
 
 | What you have | Where to start |
 | --- | --- |
-| The library object `UI` | Copy [Quick start](#quick-start). If you named it `Library`, add `local UI = Library` first. |
+| The library object `UI` | Skip the import in [Quick start](#quick-start). If you named it `Library`, add `local UI = Library` first. |
 | A window called `Window` or `window` | Jump to [Existing window](#existing-window). |
 | The bundled demo | It already creates a window and returns `window, ui` in that order. [Edit the existing list](#compatibility) to change the badge. |
 | An existing `Box` section | Pick a [control](Documentation.md#controls) and paste it after the section declaration. |
 
 ## Quick start
 
-Paste this below your `UI` declaration. Click **Say hello** on Home to test the notification.
+Copy this whole block into an empty script. If you already have `UI`, start at `local Window`. Click **Say hello** on Home to test the notification.
 
 ```lua
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/50312729ec13da505daf8f02793cbf7ca6e6d9fb/Library.lua"))()
+
 local Window = UI:CreateWindow({
     Title = "My UI",
     Theme = "Lunar",
@@ -85,7 +95,8 @@ The badge displays your list. It cannot verify functionality or safety.
 Use this example instead of Quick start. It puts a notification preference and a preview button on Home. Drag the slider, then click **Preview message** to see the duration change. Turn off **Show messages** to suppress the preview.
 
 ```lua
--- UI is the library object your project already loaded.
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/50312729ec13da505daf8f02793cbf7ca6e6d9fb/Library.lua"))()
+
 local Window = UI:CreateWindow({
     Title = "Atlas",
     ConfigKey = "AtlasUI",
