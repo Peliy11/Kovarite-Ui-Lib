@@ -6,6 +6,8 @@ Build a Roblox window with your own tabs and controls. Themes, search and saved 
 
 ![Kovarite appearance settings with the Lunar theme](assets/Appearance.png)
 
+Drag the title bar or logo past any screen edge. If the title bar goes out of reach, click **Recenter** at the bottom of the screen. [Window options](Reference.md#window-options) let you keep the window on screen or change its display order.
+
 ## Home page
 
 The [Studio demo](StudioDemo.client.luau) opens on Home. Change the `supportedExecutors` list at the top of the demo to update the compatibility badge. The library keeps Home optional for custom windows.

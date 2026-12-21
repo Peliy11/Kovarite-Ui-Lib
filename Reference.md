@@ -12,6 +12,8 @@ local Window = UI:CreateWindow({
     ConfigKey = "Atlas_" .. tostring(game.PlaceId),
     Size = Vector2.new(816, 582),
     TabWidth = 172,
+    KeepOnScreen = false,
+    DisplayOrder = 2147483647,
     Stars = false,
     Animations = true,
     MobileButton = game:GetService("UserInputService").TouchEnabled,
@@ -35,6 +37,10 @@ local Window = UI:CreateWindow({
     },
 })
 ```
+
+Drag the title bar or logo to move the window past the edges of the screen. Release it with the title bar out of reach and **Recenter** appears at the bottom of the screen. Set `KeepOnScreen = true` to limit movement to the viewport.
+
+`DisplayOrder` defaults to the highest ScreenGui priority. Kovarite appears over game HUDs with lower values. Roblox controls its own system menus, which can still appear in front.
 
 Omit `Loading` for immediate startup. With `Enabled = false`, setup callbacks still run without the visuals or minimum delays. `ShowSidebar = false` hides the steps panel. Set `Details` to override the game and place line. `Icon` accepts a bundled name or a Roblox image ID. `FinishedText` changes the final message.
 
@@ -144,6 +150,7 @@ Only registered values are restored. Reserve names beginning with `_config`. Col
 
 | Call | Effect |
 | --- | --- |
+| `Window:Center()` | Return the window to the middle of the screen |
 | `Window:Toggle(false)` | Bounce outward, then shrink toward the center |
 | `Window:Toggle(true)` | Pop open. Omit the argument to toggle |
 | `Window:ToggleSidebar()` | Collapse or expand navigation |

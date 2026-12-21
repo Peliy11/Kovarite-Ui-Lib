@@ -1,4 +1,4 @@
-local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/50312729ec13da505daf8f02793cbf7ca6e6d9fb/Library.lua"))()
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/8dfe270b8f819440c3b2b24bf3682e1ebbcf369e/Library.lua"))()
 local window = UI:CreateWindow({
     Title = "My UI",
     ConfigKey = "MyUI",

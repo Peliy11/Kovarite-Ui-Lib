@@ -1,6 +1,6 @@
--- Kovarite UI v2.1.0 | Runs the example with the library pinned to 50312729ec13da505daf8f02793cbf7ca6e6d9fb.
+-- Kovarite UI v2.1.1 | Runs the example with the library pinned to 8dfe270b8f819440c3b2b24bf3682e1ebbcf369e.
 -- For your own UI, use the first line of Example.lua and build your window there.
-local ui = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/50312729ec13da505daf8f02793cbf7ca6e6d9fb/Library.lua"))()
+local ui = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/8dfe270b8f819440c3b2b24bf3682e1ebbcf369e/Library.lua"))()
 -- Edit this list to match the names you support.
 local supportedExecutors = {
     "Roblox Studio",
