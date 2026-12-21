@@ -1,5 +1,10 @@
--- Kovarite • optional appearance and profile pages for your own window.
+-- Kovarite 2.1 | Home, appearance and profiles
 local ui = require(script.Parent:WaitForChild("Kovarite"))
+-- Edit this list to match the names you support.
+local supportedExecutors = {
+    "Roblox Studio",
+    -- "Your client name",
+}
 -- LOADING SCREEN  |  Edit this block. Enabled=false hides the screen and skips display delays.
 local loading = {
     Enabled = false,
@@ -35,11 +40,19 @@ local window=ui:CreateWindow({
     MobileButton=game:GetService("UserInputService").TouchEnabled,
 })
 -- Add your tabs here. The library creates none by default.
+local home = window:AddTab("Home", "layout-dashboard")
 window:AddCategory("Customization")
 local style=window:AddTab("Appearance","palette")
 local colors=window:AddTab("Colors","droplet")
 window:AddCategory("Preferences")
 local profiles=window:AddTab("Profiles","folder-open")
-local gallery=style:AddAppearance()
+home:AddHome({
+    SupportedExecutors = supportedExecutors,
+    Shortcuts = {
+        {Title="Appearance", Description="Themes and effects", Icon="palette", Callback=function() style:Select() end},
+        {Title="Profiles", Description="Saved configs", Icon="folder-open", Callback=function() profiles:Select() end},
+    },
+})
+style:AddAppearance()
 colors:AddThemeGrid(true)
 profiles:AddSection({Title="Saved configs",Icon="save",Side="Full"}):AddConfigManager()

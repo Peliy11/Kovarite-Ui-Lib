@@ -1,10 +1,16 @@
-# Kovarite UI 2.0
+# Kovarite UI 2.1
 
 **[Start here](Documentation.md#starter)** · [Copy a control](Documentation.md#snippets) · [Already have UI?](ClientGuide.md) · [Reference](Reference.md) · [Offline guide](https://github.com/Peliy11/Kovarite-Ui-Lib/raw/refs/heads/main/Kovarite-Guide.html)
 
 Build a Roblox window with your own tabs and controls. Themes, search and saved profiles are optional.
 
 ![Kovarite appearance settings with the Lunar theme](assets/Appearance.png)
+
+## Home page
+
+The [Studio demo](StudioDemo.client.luau) opens on Home. Change the `supportedExecutors` list at the top of the demo to update the compatibility badge. The library keeps Home optional for custom windows.
+
+[Copy the Home page snippet](Documentation.md#home-page) · [Customize shortcuts](Reference.md#home-page)
 
 ## Your first window
 
@@ -37,7 +43,7 @@ Box:AddButton({
 ## Examples
 
 - [Starter](examples/Quickstart.client.luau) opens a single Home tab.
-- [Studio demo](StudioDemo.client.luau) shows appearance and profile settings.
+- [Studio demo](StudioDemo.client.luau) includes Home, appearance and profile settings.
 - [Five-tab example](examples/ArsenalUI.client.luau) shows custom previews and navigation.
 
 [Library source](Library.lua) · [Download Studio model](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/KovariteStudio.rbxmx) · [MIT license](LICENSE)

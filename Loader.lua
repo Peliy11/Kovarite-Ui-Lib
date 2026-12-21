@@ -1,6 +1,11 @@
--- Kovarite UI v2.0.0 | Runs the example with the library pinned to 5e4f04938e570cae15c5948b3fb056316710f2c1.
+-- Kovarite UI v2.1.0 | Runs the example with the library pinned to 50312729ec13da505daf8f02793cbf7ca6e6d9fb.
 -- For your own UI, use the first line of Example.lua and build your window there.
-local ui = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/5e4f04938e570cae15c5948b3fb056316710f2c1/Library.lua"))()
+local ui = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/50312729ec13da505daf8f02793cbf7ca6e6d9fb/Library.lua"))()
+-- Edit this list to match the names you support.
+local supportedExecutors = {
+    "Roblox Studio",
+    -- "Your client name",
+}
 -- LOADING SCREEN  |  Edit this block. Enabled=false hides the screen and skips display delays.
 local loading = {
     Enabled = false,
@@ -36,12 +41,20 @@ local window=ui:CreateWindow({
     MobileButton=game:GetService("UserInputService").TouchEnabled,
 })
 -- Add your tabs here. The library creates none by default.
+local home = window:AddTab("Home", "layout-dashboard")
 window:AddCategory("Customization")
 local style=window:AddTab("Appearance","palette")
 local colors=window:AddTab("Colors","droplet")
 window:AddCategory("Preferences")
 local profiles=window:AddTab("Profiles","folder-open")
-local gallery=style:AddAppearance()
+home:AddHome({
+    SupportedExecutors = supportedExecutors,
+    Shortcuts = {
+        {Title="Appearance", Description="Themes and effects", Icon="palette", Callback=function() style:Select() end},
+        {Title="Profiles", Description="Saved configs", Icon="folder-open", Callback=function() profiles:Select() end},
+    },
+})
+style:AddAppearance()
 colors:AddThemeGrid(true)
 profiles:AddSection({Title="Saved configs",Icon="save",Side="Full"}):AddConfigManager()
 

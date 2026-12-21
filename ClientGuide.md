@@ -1,6 +1,6 @@
 # Already loaded Kovarite?
 
-[First time? Start here](Documentation.md#starter) · [All controls](Documentation.md#snippets) · [Reference](Reference.md)
+[First time? Start here](Documentation.md#starter) · [Home page](Documentation.md#home-page) · [All controls](Documentation.md#snippets) · [Reference](Reference.md)
 
 ## I have UI
 

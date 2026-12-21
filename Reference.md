@@ -66,6 +66,32 @@ Use `UI.ReducedMotion = true` to skip window bounce and theme sweeps. Ctrl+K ope
 
 The default Kovarite mark uses the theme's accent for the top streak and its text color for the body. The sidebar uses a 46 px icon, 48 px when collapsed. The loading screen uses 64 px. To change the mark, set `Logo` in `CreateWindow` to an icon name or numeric Roblox asset ID. Set `Loading.Icon` separately to override it during startup. Custom icons receive a single accent tint.
 
+## Home page
+
+Call `Home:AddHome(options)` once on a tab created with `Window:AddTab`. The method adds the dashboard without creating a second tab. Omit it for a blank tab.
+
+```lua
+local Settings = Window:AddTab("Settings", "settings")
+Settings:AddAppearance()
+
+local Dashboard = Home:AddHome({
+    SupportedExecutors = {"Roblox Studio"},
+    Shortcuts = {
+        {
+            Title = "Settings",
+            Description = "Themes and effects",
+            Icon = "palette",
+            Callback = function() Settings:Select() end,
+        },
+    },
+})
+print(Dashboard.Name, Dashboard.Status)
+```
+
+Use the starter’s existing `Home` tab. Add one name per line in `SupportedExecutors`. The badge shows **Supported** for an exact match, **Unsupported** for any other reported name, and **Unknown** when no name is available. Matching ignores capitalization and spaces at the ends. Studio reports `Roblox Studio`. A missing or failed report gives an empty `Dashboard.Name`. The label reflects what a client reports and cannot verify its identity or capabilities. It never blocks access.
+
+`Dashboard.Supported` is true only for a listed name. `Dashboard.Frame` holds the dashboard and `Dashboard.Artwork` is the banner image. The clock measures time since the page was created. Stats refresh once per second while the page is visible.
+
 ## Sections
 
 `Home:AddSection({Title = "General", Side = "Full"})` creates a full-width section. Leave out `Side` to alternate columns. Narrow windows stack columns. Set `Collapsible = true` to enable `:Collapse()`, `:Expand()` and `:ToggleCollapsed()`.

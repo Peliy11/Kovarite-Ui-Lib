@@ -45,7 +45,7 @@ Box:AddButton({
 [Toggle](#toggle) · [Slider](#slider) · [Button](#button) · [Dropdown](#dropdown) · [Multi select](#multi-select) · [Text box](#text-box) · [Keybind](#keybind) · [Color picker](#color-picker) · [Number input](#number-input) · [Range slider](#range-slider)
 
 **Layout**  
-[Tabs and sections](#tabs-and-sections) · [Subtabs](#subtabs) · [Text and dividers](#text-and-dividers) · [Progress bar](#progress-bar) · [Image](#image)
+[Home page](#home-page) · [Tabs and sections](#tabs-and-sections) · [Subtabs](#subtabs) · [Text and dividers](#text-and-dividers) · [Progress bar](#progress-bar) · [Image](#image)
 
 **Window**  
 [Themes](#themes) · [Background](#background) · [Loading screen](#loading-screen) · [Notifications](#notifications) · [Dialog](#dialog)
@@ -236,6 +236,23 @@ Box:AddRangeSlider({
 [All snippets](#snippets)
 
 ## Layout
+
+### Home page
+
+Use the starter’s existing `Home` tab. Add one name per line in `SupportedExecutors`. The badge shows **Supported** for an exact match, **Unsupported** for any other reported name, and **Unknown** when no name is available. Matching ignores capitalization and spaces at the ends.
+
+```lua
+Home:AddHome({
+    SupportedExecutors = {
+        "Roblox Studio",
+        -- "Your client name",
+    },
+})
+```
+
+The banner uses the local player's headshot, display name and @username. The server card shows the player count, round-trip ping and time since the dashboard opened. In the [Studio demo](StudioDemo.client.luau), edit `supportedExecutors` near the top. [See the shortcut options](Reference.md#home-page).
+
+[All snippets](#snippets)
 
 ### Tabs and sections
 

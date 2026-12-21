@@ -1,9 +1,14 @@
--- Arsenal | Kovarite 2.0 LocalScript. All previews are confined to this window.
+-- Arsenal | Kovarite 2.1 LocalScript. All previews are confined to this window.
+-- Edit this list to match the names you support.
+local supportedExecutors = {
+    "Roblox Studio",
+    -- "Your client name",
+}
 local UI = require(script.Parent:WaitForChild("Kovarite"))
 local TweenService = game:GetService("TweenService")
 local Window = UI:CreateWindow({
     Title = "Arsenal", Theme = "Dusk", Glass = false, Stars = false,
-    ConfigKey = "ArsenalPanel", Size = Vector2.new(900,496), TabWidth = 184,
+    ConfigKey = "ArsenalPanel", Size = Vector2.new(900,612), TabWidth = 184,
     Status = "Kovarite   /   UI preview", SearchWidth = 212,
     MobileButton = game:GetService("UserInputService").TouchEnabled,
     Loading = {Enabled=false, Title="Arsenal", Subtitle="Kovarite", Cover="theme",
@@ -58,30 +63,13 @@ local function toggle(card,title,key,default,fn)
 end
 
 -- Home
-local hero=banner(Home)
-local art=add("ImageLabel",hero,{BackgroundTransparency=1,Image="rbxassetid://80379644815216",
-    ImageRectOffset=Vector2.new(2,258),ImageRectSize=Vector2.new(508,252),
-    ScaleType=Enum.ScaleType.Crop,Size=UDim2.fromScale(1,1)})
-add("UICorner",art,{CornerRadius=UDim.new(0,7)})
-local shade=strip(hero,offset(0,0),UDim2.fromScale(1,1),rgb(18,16,36))
-add("UICorner",shade,{CornerRadius=UDim.new(0,7)})
-add("UIGradient",shade,{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),
-    NumberSequenceKeypoint.new(.38,.13),NumberSequenceKeypoint.new(1,.92)})})
-for i=0,2 do
-    local bar=strip(hero,dim(1,-122+i*33,0,-45),offset(19,230),rgb(216,205,255))
-    bar.Rotation=25
-    bar.BackgroundTransparency=.62+i*.1
-end
-label(hero,19,16,-40,18,"K O V A R I T E   /   0 1",11,rgb(200,184,255))
-local title=label(hero,17,34,-34,55,"ARSENAL",42)
-title.Font=Enum.Font.BuilderSansExtraBold
-label(hero,20,94,-40,21,"Welcome, "..game.Players.LocalPlayer.DisplayName,14,rgb(220,217,240))
+local dashboard = Home:AddHome({SupportedExecutors = supportedExecutors})
 local quick=section(Home,"Quick access","grid")
 for _,entry in ipairs({{Combat,"Combat","activity"},{Visuals,"Visuals","eye"},{Movement,"Movement","wind"},{Mods,"Gun Mods","layers"}}) do
     button(quick,entry[2],entry[3],function() entry[1]:Select() end)
 end
 local panel=section(Home,"Window","sliders-horizontal","Right")
-toggle(panel,"Show artwork","hero",true,function(v) art.Visible=v end)
+toggle(panel,"Show artwork","hero",true,function(v) dashboard.Artwork.Visible=v end)
 button(panel,"Preview startup","play",function() Window:PreviewLoading() end)
 button(panel,"Minimize","minus",function() Window:Toggle(false) end)
 button(panel,"Close interface","x",function() UI:Destroy() end)
