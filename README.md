@@ -1,6 +1,6 @@
 # Kovarite UI 2.1
 
-**[Start here](Documentation.md#starter)** · [Copy a control](Documentation.md#snippets) · [Already have UI?](ClientGuide.md) · [Reference](Reference.md) · [Offline guide](https://github.com/Peliy11/Kovarite-Ui-Lib/raw/refs/heads/main/Kovarite-Guide.html)
+**[Executor UI guide](Executor.md)** · **[Start here](Documentation.md#starter)** · [Copy a control](Documentation.md#snippets) · [Already have UI?](ClientGuide.md) · [Reference](Reference.md) · [Offline guide](https://github.com/Peliy11/Kovarite-Ui-Lib/raw/refs/heads/main/Kovarite-Guide.html)
 
 Build a Roblox window with your own tabs and controls. Themes, search and saved profiles are optional.
 
@@ -11,6 +11,10 @@ Build a Roblox window with your own tabs and controls. Themes, search and saved 
 The [Studio demo](StudioDemo.client.luau) opens on Home. Change the `supportedExecutors` list at the top of the demo to update the compatibility badge. The library keeps Home optional for custom windows.
 
 [Copy the Home page snippet](Documentation.md#home-page) · [Customize shortcuts](Reference.md#home-page)
+
+## Executor UI
+
+Start with an existing `UI` object or window. [Create a dashboard](Executor.md#quick-start) · [Edit the support badge](Executor.md#compatibility) · [Save profiles](Executor.md#save-and-restore-preferences)
 
 ## Your first window
 

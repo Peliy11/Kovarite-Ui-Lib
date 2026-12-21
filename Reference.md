@@ -1,6 +1,6 @@
 # Kovarite UI · Reference
 
-[Quick start](Documentation.md#starter) · [Controls](Documentation.md#snippets) · [Profiles](#profiles) · [Window actions](#window-actions)
+**[Executor UI guide](Executor.md)** · [Quick start](Documentation.md#starter) · [Controls](Documentation.md#snippets) · [Profiles](#profiles) · [Window actions](#window-actions)
 
 ## Window options
 

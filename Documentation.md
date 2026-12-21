@@ -1,8 +1,10 @@
 # Kovarite UI · Quick start
 
-[Copy the starter](#starter) · [Find a control](#snippets) · [Already have UI?](ClientGuide.md) · [Quick fixes](#quick-fixes) · [Reference](Reference.md)
+**[Executor UI guide](Executor.md)** · [Copy the starter](#starter) · [Find a control](#snippets) · [Already have UI?](ClientGuide.md) · [Quick fixes](#quick-fixes) · [Reference](Reference.md)
 
 ## Starter
+
+**Already loaded the library?** Use the [executor UI starter](Executor.md#quick-start) or [add Home to an existing window](Executor.md#existing-window). The steps below are for Roblox Studio.
 
 1. Insert the [Studio model](KovariteStudio.rbxmx) under **StarterPlayer → StarterPlayerScripts**.
 2. Open **KovariteStudio → StudioDemo**. Replace the demo code with the starter below. Leave the **Kovarite** ModuleScript beside it.
