@@ -150,7 +150,7 @@ for i,name in ipairs({"Alpine","Ember","Lunar","Aurora"}) do
 	pictures[i]=item
 end
 local Kovarite={
-	Version="2.1.0",
+	Version="2.1.1",
 	Flags={},
 	Options={},
 	ThemeName="Dusk",
@@ -1886,7 +1886,7 @@ local function Elements(self,getParent)
 			local n=tonumber(val.Text:gsub(",","."):match("-?%d+%.?%d*"))
 			if n then obj:Set(n) else obj:Set(value,true) end
 		end)
-		connect(UIS.InputChanged,function(i) if dragging and isMove(i) then fromMouse(i.Position.X) end end)
+		connect(UIS.InputChanged,function(i) if dragging and (i==dragging or i.UserInputType==Enum.UserInputType.MouseMovement and dragging.UserInputType==Enum.UserInputType.MouseButton1) then fromMouse(i.Position.X) end end)
 		connect(UIS.InputEnded,function(i) if isPress(i) then dragging=false end end)
 		register(o.Flag,obj,min)
 		obj:Set(o.Default or min,true)
@@ -3525,7 +3525,7 @@ function Kovarite:CreateWindow(o)
 
 	local parent=Players.LocalPlayer:WaitForChild("PlayerGui")
 	local gui=New("ScreenGui",{
-		Name="Kovarite",ResetOnSpawn=false,DisplayOrder=30,
+		Name="Kovarite",ResetOnSpawn=false,DisplayOrder=o.DisplayOrder or 2147483647,
 		ZIndexBehavior=Enum.ZIndexBehavior.Sibling,IgnoreGuiInset=true,
 	})
 
@@ -3566,6 +3566,7 @@ function Kovarite:CreateWindow(o)
 	main.Position=UDim2.fromScale(.5,.5)
 	local manualSize=false
 	local function bound(pos)
+		if not o.KeepOnScreen then return pos end
 		local cap=(gui.AbsoluteSize-Vector2.new(main.Size.X.Offset,main.Size.Y.Offset))/2
 		local dx,dy=math.max(0,cap.X),math.max(0,cap.Y)
 		return UDim2.new(.5,math.clamp(pos.X.Offset,-dx,dx),.5,math.clamp(pos.Y.Offset,-dy,dy))
@@ -3894,9 +3895,32 @@ function Kovarite:CreateWindow(o)
 	end
 
 	local dragging,dragStart,startPos
+	local reset=New("TextButton",{
+		Name="Recenter",Text="Recenter",TextSize=13,Font=T.FontBold,TextColor3="$OnAccent",
+		BackgroundColor3="$Accent",Size=UDim2.fromOffset(116,40),Position=UDim2.new(.5,-58,1,-64),
+		ZIndex=110,Visible=false,Parent=gui,
+	},{Corner(12),Stroke("Border",.2)})
+	local function checkEdges()
+		local p=main.AbsolutePosition-gui.AbsolutePosition
+		local w=main.AbsoluteSize.X
+		local v=gui.AbsoluteSize
+		reset.Visible=main.Visible and not dragging and not o.KeepOnScreen and
+			(p.Y<0 or p.Y>v.Y-42 or p.X+w<math.min(w,300) or p.X>v.X-120)
+	end
+	local function center()
+		dragging=nil
+		main.Position=UDim2.fromScale(.5,.5)
+		reset.Visible=false
+	end
+	reset.Activated:Connect(center)
+	main:GetPropertyChangedSignal("Visible"):Connect(checkEdges)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() task.defer(checkEdges) end)
 	local function dragZone(frame)
 		frame.InputBegan:Connect(function(i)
-			if isPress(i) and scale.Scale==1 then dragging,dragStart,startPos=true,i.Position,main.Position end
+			if isPress(i) and scale.Scale==1 and not dragging then
+				dragging,dragStart,startPos=i,i.Position,main.Position
+				reset.Visible=false
+			end
 		end)
 	end
 	dragZone(header)
@@ -3908,13 +3932,15 @@ function Kovarite:CreateWindow(o)
 		end
 	end)
 	connect(UIS.InputEnded,function(i)
-		if dragging and isPress(i) then
-			dragging=false
+		if dragging and (dragging==i or i.UserInputType==Enum.UserInputType.MouseButton1) then
+			dragging=nil
 			snapMain()
+			checkEdges()
 		end
 	end)
 
 	local win={ Tabs={},Visible=true,Gui=gui }
+	function win:Center() center() end
 	function win:SetStatus(value) status.Text=tostring(value) end
 	function win:GetStatus() return status.Text end
 	win._main,win._scale=main,scale
@@ -4095,6 +4121,7 @@ function Kovarite:CreateWindow(o)
 			main.Visible=state
 			scale.Scale=1
 			snapMain()
+			checkEdges()
 		end
 		if o.Animations==false or Kovarite.ReducedMotion then finish() return end
 		if not main.Visible then scale.Scale=.12 end
