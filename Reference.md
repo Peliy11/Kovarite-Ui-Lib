@@ -68,9 +68,10 @@ The default Kovarite mark uses the theme's accent for the top streak and its tex
 
 ## Home page
 
-Call `Home:AddHome(options)` once on a tab created with `Window:AddTab`. The method adds the dashboard without creating a second tab. Omit it for a blank tab.
+If you have `Window` but no Home tab, paste this below `CreateWindow`. If the tab already exists, skip the first line and use its exact variable name. For example, `local home = window:AddTab(...)` goes with `home:AddHome(...)`. Luau distinguishes uppercase and lowercase names. This version also creates a Settings shortcut.
 
 ```lua
+local Home = Window:AddTab("Home", "layout-dashboard")
 local Settings = Window:AddTab("Settings", "settings")
 Settings:AddAppearance()
 
@@ -88,7 +89,7 @@ local Dashboard = Home:AddHome({
 print(Dashboard.Name, Dashboard.Status)
 ```
 
-Use the starter’s existing `Home` tab. Add one name per line in `SupportedExecutors`. The badge shows **Supported** for an exact match, **Unsupported** for any other reported name, and **Unknown** when no name is available. Matching ignores capitalization and spaces at the ends. Studio reports `Roblox Studio`. A missing or failed report gives an empty `Dashboard.Name`. The label reflects what a client reports and cannot verify its identity or capabilities. It never blocks access.
+Add one name per line in `SupportedExecutors`. The badge shows **Supported** for an exact match, **Unsupported** for any other reported name, and **Unknown** when no name is available. Matching ignores capitalization and spaces at the ends. Studio reports `Roblox Studio`. A missing or failed report gives an empty `Dashboard.Name`. The label reflects what a client reports and cannot verify its identity or capabilities. It never blocks access.
 
 `Dashboard.Supported` is true only for a listed name. `Dashboard.Frame` holds the dashboard and `Dashboard.Artwork` is the banner image. The clock measures time since the page was created. Stats refresh once per second while the page is visible.
 

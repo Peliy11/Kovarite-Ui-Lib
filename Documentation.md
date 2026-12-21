@@ -28,7 +28,7 @@ Box:AddButton({
 })
 ```
 
-**Add a control** by pasting a snippet below the last `})`. The [loading screen](#loading-screen) replaces the window block instead.
+**Add a control** by pasting a snippet below the last `})`. For the [Home page](#home-page), reuse the starter’s `Home` declaration. The [loading screen](#loading-screen) replaces the window block instead.
 
 | Name | What it does |
 | --- | --- |
@@ -239,9 +239,14 @@ Box:AddRangeSlider({
 
 ### Home page
 
-Use the starter’s existing `Home` tab. Add one name per line in `SupportedExecutors`. The badge shows **Supported** for an exact match, **Unsupported** for any other reported name, and **Unknown** when no name is available. Matching ignores capitalization and spaces at the ends.
+[Open the complete Studio example](examples/Home.client.luau)
+
+If you have `Window` but no Home tab, paste this below `CreateWindow`. If the tab already exists, skip the first line and use its exact variable name. For example, `local home = window:AddTab(...)` goes with `home:AddHome(...)`. Luau distinguishes uppercase and lowercase names.
+
+Add one name per line in `SupportedExecutors`. The badge shows **Supported** for an exact match, **Unsupported** for any other reported name, and **Unknown** when no name is available. Matching ignores capitalization and spaces at the ends.
 
 ```lua
+local Home = Window:AddTab("Home", "layout-dashboard")
 Home:AddHome({
     SupportedExecutors = {
         "Roblox Studio",
@@ -456,6 +461,7 @@ Saved:AddConfigManager()
 | --- | --- |
 | The script waits for Kovarite | The ModuleScript must be named `Kovarite` and sit next to the LocalScript. |
 | The demo still opens | Replace the demo's contents or disable it before adding a second LocalScript. |
+| Unknown global `Home` | Create the Home tab before calling `:AddHome()` and match the variable’s capitalization. [See the example](#home-page). |
 | `Box` is nil | Put the snippet below the line that creates `Box`. Keep the capital B. |
 | The window disappeared | Press **Insert** or **Right Shift** after minimizing. If you closed it, restart Play. |
 | Two controls share a value | Give each control a different `Flag`. Avoid names starting with `_ui` or `_config`. |
