@@ -150,10 +150,11 @@ for i,name in ipairs({"Alpine","Ember","Lunar","Aurora"}) do
 	pictures[i]=item
 end
 local Kovarite={
-	Version="2.2.0",
+	Version="2.2.1",
 	Flags={},
 	Options={},
 	Toggles={},
+	KeybindFrame={Visible=false},
 	ThemeName="Dusk",
 	ThemeOrder=table.clone(ThemeOrder),
 	ToggleKeys={ Enum.KeyCode.Insert,Enum.KeyCode.RightShift },
@@ -169,6 +170,16 @@ local Kovarite={
 	BlurSize=16,
 	_wipes={},
 }
+
+-- Obsidian-style percentage scaling used by migrated settings menus.
+function Kovarite:SetDPIScale(percent)
+	local multiplier=math.clamp((tonumber(percent) or 100)/100,0.5,2)
+	for _,window in ipairs(self.Windows) do
+		if window._scale then window._scale.Scale=multiplier end
+	end
+	self.DPIScale=math.round(multiplier*100)
+	return self.DPIScale
+end
 
 local TitleSmall={
 	a=true,an=true,the=true,["and"]=true,but=true,["or"]=true,nor=true,["for"]=true,so=true,yet=true,
@@ -1080,7 +1091,8 @@ end
 
 function Kovarite:Notify(o,duration)
 	if not self.Gui or self._dead then return end
-	if type(o)=="string" then o={Title="Kovarite",Content=o,Duration=duration}
+	if type(o)=="string" and type(duration)=="string" then o={Title=o,Content=duration,Duration=3}
+	elseif type(o)=="string" then o={Title="Kovarite",Content=o,Duration=duration}
 	else o=table.clone(o or {}) o.Content=o.Content or o.Description o.Duration=o.Duration or o.Time end
 	if self._toast then self._toast:Destroy() end
 	local w=math.min(322,self.Gui.AbsoluteSize.X-28)
@@ -2952,6 +2964,7 @@ local function Elements(self,getParent)
 		end
 		setImage(o.Image)
 		function obj:SetImage(v) setImage(v) end
+		function obj:SetVisible(v) f.Visible=v and true or false end
 		function obj:Set(t,d)
 			if t ~= nil then titleL.Text=tostring(t) end
 			if d ~= nil then descL.Text=tostring(d) end
@@ -3096,7 +3109,7 @@ local function Elements(self,getParent)
 	if not self._obsidianCompat then
 		self._obsidianCompat=true
 		self.AddKeyPicker=self.AddKeybind
-		local names={"AddToggle","AddSlider","AddDropdown","AddTextbox","AddInput","AddColorPicker","AddKeybind","AddKeyPicker","AddButton","AddLabel","AddTitle","AddParagraph"}
+		local names={"AddToggle","AddSlider","AddDropdown","AddTextbox","AddInput","AddColorPicker","AddKeybind","AddKeyPicker","AddButton","AddLabel","AddTitle","AddParagraph","AddImage"}
 		for _,methodName in ipairs(names) do
 			local base=self[methodName]
 			if base then
@@ -3115,6 +3128,15 @@ local function Elements(self,getParent)
 					options.Title=options.Title or options.Text or options.Name
 					options.Callback=options.Callback or options.Func
 					options.Description=options.Description or options.Tooltip
+					if (methodName=="AddKeybind" or methodName=="AddKeyPicker") and type(options.Default)=="string" then
+						options.Default=Enum.KeyCode[options.Default] or Enum.UserInputType[options.Default]
+					end
+					if methodName=="AddImage" then
+						options.Title=options.Title or (type(key)=="string" and key)
+						if options.Height==nil and typeof(options.Size)=="UDim2" then options.Height=options.Size.Y.Offset end
+						if options.Fit==nil and options.ScaleType==Enum.ScaleType.Fit then options.Fit="Fit" end
+						if options.Fit==nil and options.ScaleType==Enum.ScaleType.Stretch then options.Fit="Stretch" end
+					end
 					if methodName=="AddSlider" and options.Increment==nil and type(options.Rounding)=="number" then
 						options.Increment=10^(-options.Rounding)
 					end
@@ -3129,6 +3151,45 @@ local function Elements(self,getParent)
 						if type(compat)=="table" and result.Set and not result.SetValue then
 							result.SetValue=function(item,value,silent) return item:Set(value,silent) end
 							if result.Get then result.GetValue=function(item) return item:Get() end end
+						end
+						if methodName=="AddLabel" or methodName=="AddTitle" or methodName=="AddParagraph" then
+							if result.Set and not result.SetText then
+								result.SetText=function(item,...) return item:Set(...) end
+							end
+						end
+						if methodName=="AddButton" then
+							result.AddButton=function(_,buttonSpec,...)
+								return host:AddButton(buttonSpec,...)
+							end
+						end
+						if methodName=="AddToggle" or methodName=="AddButton" or methodName=="AddLabel" then
+							result.AddKeyPicker=function(item,flag,pickerSpec)
+								local pick=type(flag)=="table" and table.clone(flag) or type(pickerSpec)=="table" and table.clone(pickerSpec) or {}
+								if type(flag)=="string" then pick.Flag=pick.Flag or flag end
+								pick.Title=pick.Title or pick.Text or pick.Name or "Keybind"
+								pick.Callback=pick.Callback or pick.Func
+								if type(pick.Default)=="string" then pick.Default=Enum.KeyCode[pick.Default] or Enum.UserInputType[pick.Default] end
+								if methodName=="AddToggle" and pick.SyncToggleState then
+									local callback=pick.Callback
+									pick.Callback=function(value,...)
+										item:Set(value,true)
+										if callback then callback(value,...) end
+									end
+								end
+								if pick.NoUI then
+									if pick.Default then Kovarite:SetMenuKey(pick.Default) end
+									local hidden={Value=pick.Default}
+									function hidden:Set(value)
+										self.Value=value
+										if type(value)=="string" then self.Value=Enum.KeyCode[value] or Enum.UserInputType[value] end
+										Kovarite:SetMenuKey(self.Value)
+									end
+									function hidden:Get() return self.Value end
+									function hidden:SetValue(value) return self:Set(value) end
+									return hidden
+								end
+								return host:AddKeyPicker(pick.Flag or "Keybind",pick)
+							end
 						end
 						if type(compat)=="table" and result.Set then
 							function result:OnChanged(callback)
@@ -4281,10 +4342,15 @@ function Kovarite:CreateWindow(o)
 				Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder,
 			}),
 		})
+		local closed=false
 		local function close()
+			if closed then return end
+			closed=true
 			Tween(ov,{ BackgroundTransparency=1 },0.12)
 			task.delay(0.12,function() ov:Destroy() end)
 		end
+		local handle={}
+		function handle:Dismiss() close() end
 		for _,b in ipairs(d.Buttons or { { Title="OK",Primary=true } }) do
 			local btn=New("TextButton",{
 				Size=UDim2.fromOffset(92,32),BackgroundColor3=b.Primary and "$Accent" or "$Element",AutoButtonColor=false,
@@ -4293,6 +4359,28 @@ function Kovarite:CreateWindow(o)
 			},{ Corner(5),Stroke("Border",b.Primary and 1 or 0.3) })
 			btn.MouseButton1Click:Connect(function() close() safe(b.Callback,checked) end)
 		end
+		return handle
+	end
+
+	-- Obsidian/Linoria dialog adapter used by existing executor scripts.
+	function win:AddDialog(name,d)
+		if type(name)=="table" then d=name end
+		d=d or {}
+		local buttons={}
+		for key,b in pairs(d.FooterButtons or {}) do
+			if type(b)=="table" then
+				table.insert(buttons,{
+					Title=b.Title or tostring(key),
+					Primary=b.Variant=="Primary" or b.Variant=="Destructive",
+					Callback=b.Callback,
+					_order=tonumber(b.Order) or 99,
+				})
+			end
+		end
+		table.sort(buttons,function(a,b) return a._order<b._order end)
+		for _,button in ipairs(buttons) do button._order=nil end
+		if #buttons==0 then buttons={{Title="OK",Primary=true}} end
+		return self:Dialog({Title=d.Title or tostring(name or "Dialog"),Content=d.Description or d.Content or "",Buttons=buttons})
 	end
 
 	local searchBox
@@ -4910,6 +4998,16 @@ function Kovarite:CreateWindow(o)
 				descriptionLabel.Text=TC(value)
 			end
 			function sec:AddTabbox(spec) return tab:AddTabbox(spec) end
+			-- Keep legacy pop-out calls alive by mapping them to an in-column section.
+			function sec:SetPopOutWidth(value)
+				self._compatPopOutWidth=math.clamp(tonumber(value) or 180,100,500)
+				return self._compatPopOutWidth
+			end
+			function sec:TogglePoppedOut()
+				self._compatPoppedOut=not self._compatPoppedOut
+				if self.ToggleCollapsed then self:SetCollapsed(self._compatPoppedOut) end
+				return self._compatPoppedOut
+			end
 			if collapsible then
 				function setCollapsed(v,instant)
 					v=v and true or false
@@ -4995,8 +5093,8 @@ function Kovarite:CreateWindow(o)
 			return createCard(co)
 		end
 		-- Obsidian/Linoria groupbox names map onto native Kovarite sections.
-		function tab:AddGroupbox(spec)
-			spec=type(spec)=="table" and table.clone(spec) or {Name=tostring(spec or "Group")}
+		function tab:AddGroupbox(spec,description)
+			spec=type(spec)=="table" and table.clone(spec) or {Name=tostring(spec or "Group"),Description=description}
 			spec.Title=spec.Title or spec.Name or "Group"
 			spec.Icon=spec.Icon or spec.IconName
 			if spec.Side==1 then spec.Side="Left" elseif spec.Side==2 then spec.Side="Right"
@@ -5009,13 +5107,13 @@ function Kovarite:CreateWindow(o)
 			if spec.Visible==false then group:SetVisible(false) end
 			return group
 		end
-		function tab:AddLeftGroupbox(spec)
-			if type(spec)=="string" then spec={Name=spec} else spec=table.clone(spec or {}) end
+		function tab:AddLeftGroupbox(spec,description)
+			if type(spec)=="string" then spec={Name=spec,Description=description} else spec=table.clone(spec or {}) end
 			spec.Side="Left"
 			return self:AddGroupbox(spec)
 		end
-		function tab:AddRightGroupbox(spec)
-			if type(spec)=="string" then spec={Name=spec} else spec=table.clone(spec or {}) end
+		function tab:AddRightGroupbox(spec,description)
+			if type(spec)=="string" then spec={Name=spec,Description=description} else spec=table.clone(spec or {}) end
 			spec.Side="Right"
 			return self:AddGroupbox(spec)
 		end
