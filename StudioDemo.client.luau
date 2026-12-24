@@ -1,4 +1,4 @@
--- Kovarite 2.2 | Home, appearance and profiles
+-- Kovarite 2.2.2 | Home, appearance and profiles
 local ui = require(script.Parent:WaitForChild("Kovarite"))
 -- Edit this list to match the names you support.
 local supportedExecutors = {

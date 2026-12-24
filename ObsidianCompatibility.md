@@ -1,6 +1,6 @@
 # Obsidian-style API compatibility
 
-Kovarite 2.2.1 includes a compatibility layer for the everyday Obsidian/Linoria UI pattern. For supported calls, keep your script and change the library URL. This is source-compatible coverage for the calls below, not a full reimplementation of every Obsidian add-on.
+Kovarite 2.2.2 includes a compatibility layer for the everyday Obsidian/Linoria UI pattern. For supported calls, keep your script and change the library URL. This is source-compatible coverage for the calls below, not a full reimplementation of every Obsidian add-on.
 
 ## Quick start
 
@@ -42,6 +42,13 @@ Main:AddButton("Notify", function()
 end)
 
 print(Library.Toggles.Enabled.Value)
+```
+
+To add an uploaded Lucide icon that's newer than the bundled registry, register its Roblox asset before creating controls:
+
+```lua
+Library:RegisterIcon("calendar-dot", 123456789)
+local tab = Window:AddTab("Calendar", "calendar-dot")
 ```
 
 ## Supported API shapes

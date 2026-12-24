@@ -1,4 +1,4 @@
--- Kovarite UI v2.2.1 | Runs the example with the library pinned to main.
+-- Kovarite UI v2.2.2 | Runs the example with the library pinned to main.
 -- For your own UI, use the first line of Example.lua and build your window there.
 local ui = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua"))()
 -- Edit this list to match the names you support.

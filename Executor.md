@@ -1,4 +1,4 @@
-# Kovarite 2.2 · Executor UI guide
+# Kovarite 2.2.2 · Executor UI guide
 
 [Quick start](#quick-start) · [Obsidian API](ObsidianCompatibility.md) · [Existing window](#existing-window) · [Compatibility](#compatibility) · [Working example](#build-a-working-settings-page) · [Loading screen](#optional-startup-screen) · [Profiles](#save-and-restore-preferences) · [All controls](Documentation.md#snippets)
 
@@ -8,7 +8,7 @@
 local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua"))()
 ```
 
-This line downloads and runs the [pinned Kovarite 2.2 source](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua). It gives you `UI` without opening the demo. Review the source before running it. For Studio, use the [ModuleScript starter](Documentation.md#starter).
+This line downloads and runs the [Kovarite 2.2.2 source](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua). It gives you `UI` without opening the demo. Review the source before running it. For Studio, use the [ModuleScript starter](Documentation.md#starter).
 
 **Use the import once.** Both complete examples below include it.
 

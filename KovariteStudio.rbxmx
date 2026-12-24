@@ -153,7 +153,7 @@ for i,name in ipairs({"Alpine","Ember","Lunar","Aurora"}) do
 	pictures[i]=item
 end
 local Kovarite={
-	Version="2.2.1",
+	Version="2.2.2",
 	Flags={},
 	Options={},
 	Toggles={},
@@ -345,8 +345,69 @@ local IconAssets={
 	["wand-2"]="rbxassetid://10747376349",
 	["wind"]="rbxassetid://10747382750",
 	["x"]="rbxassetid://10747384394",
+	-- Expanded Lucide asset IDs from https://github.com/Snxdfer/Roblox-UI-Libraries/blob/main/rbxassetidIcons.lua
+	["accessibility"]="rbxassetid://10709751939",
+	["air-vent"]="rbxassetid://10709752131",
+	["bell-ring"]="rbxassetid://10709775560",
+	["bot"]="rbxassetid://10709782230",
+	["building-2"]="rbxassetid://10709782939",
+	["calendar"]="rbxassetid://10709789505",
+	["calendar-check"]="rbxassetid://10709783474",
+	["calendar-clock"]="rbxassetid://10709783577",
+	["calendar-days"]="rbxassetid://10709783673",
+	["car"]="rbxassetid://10709789810",
+	["clipboard-check"]="rbxassetid://10709798443",
+	["clipboard-list"]="rbxassetid://10709798792",
+	["clock-3"]="rbxassetid://10709803989",
+	["code-2"]="rbxassetid://10709807111",
+	["copy"]="rbxassetid://10709812159",
+	["database"]="rbxassetid://10709818996",
+	["download"]="rbxassetid://10723344270",
+	["file-check-2"]="rbxassetid://10723356100",
+	["file-cog"]="rbxassetid://10723356830",
+	["file-plus-2"]="rbxassetid://10723365766",
+	["filter"]="rbxassetid://10723375128",
+	["flag"]="rbxassetid://10723375890",
+	["folder-cog"]="rbxassetid://10723385213",
+	["gamepad-2"]="rbxassetid://10723395215",
+	["gauge"]="rbxassetid://10723395708",
+	["globe"]="rbxassetid://10723404337",
+	["globe-2"]="rbxassetid://10723398002",
+	["home"]="rbxassetid://10723407389",
+	["image-plus"]="rbxassetid://10723414827",
+	["landmark"]="rbxassetid://10723417608",
+	["list-checks"]="rbxassetid://10734884548",
+	["map-pin"]="rbxassetid://10734886004",
+	["message-circle"]="rbxassetid://10734888000",
+	["mouse-pointer-2"]="rbxassetid://10734898194",
+	["network"]="rbxassetid://10734906975",
+	["paintbrush"]="rbxassetid://10734910187",
+	["rocket"]="rbxassetid://10734934585",
+	["scan"]="rbxassetid://10734942565",
+	["swords"]="rbxassetid://10734975692",
+	["settings-2"]="rbxassetid://10734950020",
+	["shield-check"]="rbxassetid://10734951367",
+	["tag"]="rbxassetid://10734976528",
+	["timer"]="rbxassetid://10734984606",
+	["trash-2"]="rbxassetid://10747362241",
+	["upload"]="rbxassetid://10747366434",
+	["user-check"]="rbxassetid://10747371901",
+	["user-cog"]="rbxassetid://10747372167",
+	["users"]="rbxassetid://10747373426",
+	["wifi"]="rbxassetid://10747382504",
+	["wrench"]="rbxassetid://10747383470",
 }
 Kovarite.Icons=IconAssets
+function Kovarite:RegisterIcon(name,asset)
+	if type(name)~="string" or name=="" then return false end
+	local key=string.lower(name):gsub("^lucide%-",""):gsub("_","-")
+	if type(asset)=="number" then asset="rbxassetid://"..tostring(math.floor(asset)) end
+	if type(asset)~="string" then return false end
+	local valid=asset:match("^rbxassetid://%d+$") or asset:match("^rbxthumb://") or asset:match("^rbxasset://")
+	if not valid then return false end
+	IconAssets[key]=asset
+	return true
+end
 local function resolveIcon(name)
 	if type(name)=="number" then return "rbxassetid://"..name end
 	if type(name)~="string" then return end
@@ -5467,7 +5528,7 @@ function Kovarite:Destroy()
 end
 return Kovarite
 ]]></ProtectedString></Properties></Item>
-<Item class="LocalScript" referent="RBX2"><Properties><string name="Name">StudioDemo</string><ProtectedString name="Source"><![CDATA[-- Kovarite 2.2 | Home, appearance and profiles
+<Item class="LocalScript" referent="RBX2"><Properties><string name="Name">StudioDemo</string><ProtectedString name="Source"><![CDATA[-- Kovarite 2.2.2 | Home, appearance and profiles
 local ui = require(script.Parent:WaitForChild("Kovarite"))
 -- Edit this list to match the names you support.
 local supportedExecutors = {

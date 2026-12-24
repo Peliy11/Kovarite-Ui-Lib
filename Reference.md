@@ -124,7 +124,7 @@ Add one name per line in `SupportedExecutors`. The badge shows **Supported** for
 
 ## Profiles
 
-Set a stable `ConfigKey` using 1–64 letters, digits, underscores or hyphens. For example, `ConfigKey = "Atlas"` selects `Kovarite_Atlas.json` when the host supports files. Use distinct keys for unrelated projects. The Studio demo uses a separate key for each place. All profiles for one key share one versioned JSON file.
+Set a stable `ConfigKey` using 1–64 letters, digits, underscores or hyphens. For example, `ConfigKey = "Atlas"` selects `Kovarite_Atlas.json` when the host supports files. Use distinct keys for unrelated projects. The Studio demo uses a separate key for each place. All profiles for one key share one versioned JSON file. Add a config manager with `section:AddConfigManager()` to create, update, load, delete, and mark a profile as autoload; autoload is applied during `CreateWindow` startup.
 
 1. Name a config and click **Save config**. Duplicate names get a numeric suffix.
 2. Select the config and click **Set as autoload**. The next launch restores it after setup. This does not launch the UI itself.
@@ -161,7 +161,7 @@ Only registered values are restored. Reserve names beginning with `_config`. Col
 | `UI:Success("Saved", "Profile updated", 3)` | Show a temporary notification |
 | `UI:Destroy()` | Disconnect listeners and remove the UI |
 
-Set `Animations = false` to skip the window pop. The default shortcuts are Insert and Right Shift. Use `ToggleKey = Enum.KeyCode.F4` to replace them. Themes include Dusk, Rose, Crimson, Onyx, Dark, Darker, Light, Aqua, Lagoon, Amethyst, Emerald, Toxic, Noir, Solar, Frost, Sage, Alpine, Ember, Lunar and Aurora. Inspect `UI.Icons` for available icon names.
+Set `Animations = false` to skip the window pop. The default shortcuts are Insert and Right Shift. Use `ToggleKey = Enum.KeyCode.F4` to replace them. Themes include Dusk, Rose, Crimson, Onyx, Dark, Darker, Light, Aqua, Lagoon, Amethyst, Emerald, Toxic, Noir, Solar, Frost, Sage, Alpine, Ember, Lunar and Aurora. Inspect `UI.Icons` for available icon names, or register an uploaded current Lucide asset with `UI:RegisterIcon("calendar-dot", 123456789)`.
 
 ## Theme names
 
