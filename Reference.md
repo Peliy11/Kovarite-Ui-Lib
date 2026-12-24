@@ -124,7 +124,7 @@ Add one name per line in `SupportedExecutors`. The badge shows **Supported** for
 
 ## Profiles
 
-Set a stable `ConfigKey` using 1–64 letters, digits, underscores or hyphens. For example, `ConfigKey = "Atlas"` selects `Kovarite_Atlas.json` when the host supports files. Use distinct keys for unrelated projects. The Studio demo uses a separate key for each place. All profiles for one key share one versioned JSON file. Add a config manager with `section:AddConfigManager()` to create, update, load, delete, and mark a profile as autoload; autoload is applied during `CreateWindow` startup.
+Set a stable `ConfigKey` using 1–64 letters, digits, underscores or hyphens. For example, `ConfigKey = "Atlas"` selects `Kovarite_Atlas.json` when the host supports files. Use distinct keys for unrelated projects. The Studio demo uses a separate key for each place. All profiles for one key share one versioned JSON file. Add a config manager with `section:AddConfigManager()` to create, update, load, delete, and mark a profile as autoload; autoload is applied during `CreateWindow` startup. Long scripts that register controls after yielding can set `Autoload = false` and call `local name = UI:GetAutoload(); if name then UI:LoadConfig(name) end` once all controls exist.
 
 1. Name a config and click **Save config**. Duplicate names get a numeric suffix.
 2. Select the config and click **Set as autoload**. The next launch restores it after setup. This does not launch the UI itself.
