@@ -153,9 +153,10 @@ for i,name in ipairs({"Alpine","Ember","Lunar","Aurora"}) do
 	pictures[i]=item
 end
 local Kovarite={
-	Version="2.1.1",
+	Version="2.2.0",
 	Flags={},
 	Options={},
+	Toggles={},
 	ThemeName="Dusk",
 	ThemeOrder=table.clone(ThemeOrder),
 	ToggleKeys={ Enum.KeyCode.Insert,Enum.KeyCode.RightShift },
@@ -1080,9 +1081,10 @@ do
 	end
 end
 
-function Kovarite:Notify(o)
+function Kovarite:Notify(o,duration)
 	if not self.Gui or self._dead then return end
-	if type(o)=="string" then o={Title=o} end
+	if type(o)=="string" then o={Title="Kovarite",Content=o,Duration=duration}
+	else o=table.clone(o or {}) o.Content=o.Content or o.Description o.Duration=o.Duration or o.Time end
 	if self._toast then self._toast:Destroy() end
 	local w=math.min(322,self.Gui.AbsoluteSize.X-28)
 	local f=New("Frame",{Name="Toast",AnchorPoint=Vector2.new(1,1),Size=UDim2.fromOffset(w,76),Position=UDim2.new(1,-16,1,90),
@@ -1091,8 +1093,8 @@ function Kovarite:Notify(o)
 	local accent=({Success=Color3.fromRGB(77,213,175),Error=Color3.fromRGB(255,114,136),Warning=Color3.fromRGB(244,175,68)})[o.Kind] or T.Accent
 	local dot=New("Frame",{Position=UDim2.fromOffset(12,12),Size=UDim2.fromOffset(30,30),BackgroundColor3=accent,BackgroundTransparency=.86,Parent=f},{Corner(8)})
 	Icon(dot,o.Kind=="Success" and "check" or "bell",17,"Accent",{Position=UDim2.fromOffset(6,6),ImageColor3=accent})
-	Text(f,o.Title or "Kovarite",{Font=T.FontBold,Position=UDim2.fromOffset(52,8),Size=UDim2.new(1,-84,0,23),TextTruncate=Enum.TextTruncate.AtEnd})
-	Text(f,o.Content or "",{TextColor3=T.Sub,TextSize=12,TextWrapped=true,Position=UDim2.fromOffset(52,30),Size=UDim2.new(1,-62,0,34),TextYAlignment=Enum.TextYAlignment.Top})
+	local titleLabel=Text(f,o.Title or "Kovarite",{Font=T.FontBold,Position=UDim2.fromOffset(52,8),Size=UDim2.new(1,-84,0,23),TextTruncate=Enum.TextTruncate.AtEnd})
+	local contentLabel=Text(f,o.Content or "",{TextColor3=T.Sub,TextSize=12,TextWrapped=true,Position=UDim2.fromOffset(52,30),Size=UDim2.new(1,-62,0,34),TextYAlignment=Enum.TextYAlignment.Top})
 	local x=New("TextButton",{Text="×",TextSize=20,BackgroundTransparency=1,TextColor3=T.Sub,Size=UDim2.fromOffset(28,30),Position=UDim2.new(1,-31,0,3),Parent=f})
 	local progress=New("Frame",{Size=UDim2.new(1,0,0,2),Position=UDim2.new(0,0,1,-2),BackgroundColor3=accent,BorderSizePixel=0,Parent=f})
 	local duration=math.max(.25,o.Duration or 3)
@@ -1105,6 +1107,7 @@ function Kovarite:Notify(o)
 	end
 	x.Activated:Connect(close)
 	task.delay(duration,close)
+	return {Destroy=close,ChangeTitle=function(_,v) titleLabel.Text=tostring(v) end,ChangeDescription=function(_,v) contentLabel.Text=tostring(v) end}
 end
 for _,method in {"Success","Info","Warning","Error"} do
 	Kovarite[method]=function(self,title,content,duration)
@@ -3092,6 +3095,68 @@ local function Elements(self,getParent)
 		end)
 		return list
 	end
+	-- Obsidian controls accept either (flag, options) or an options table.
+	if not self._obsidianCompat then
+		self._obsidianCompat=true
+		self.AddKeyPicker=self.AddKeybind
+		local names={"AddToggle","AddSlider","AddDropdown","AddTextbox","AddInput","AddColorPicker","AddKeybind","AddKeyPicker","AddButton","AddLabel","AddTitle","AddParagraph"}
+		for _,methodName in ipairs(names) do
+			local base=self[methodName]
+			if base then
+				self[methodName]=function(host,key,spec,...)
+					local options
+					if type(key)=="table" then
+						options=table.clone(key)
+					elseif type(key)=="string" and type(spec)=="table" then
+						options=table.clone(spec)
+						options.Flag=options.Flag or key
+					elseif type(key)=="string" then
+						options={Title=key,Callback=type(spec)=="function" and spec or nil}
+					else
+						options=type(spec)=="table" and table.clone(spec) or {}
+					end
+					options.Title=options.Title or options.Text or options.Name
+					options.Callback=options.Callback or options.Func
+					options.Description=options.Description or options.Tooltip
+					if methodName=="AddSlider" and options.Increment==nil and type(options.Rounding)=="number" then
+						options.Increment=10^(-options.Rounding)
+					end
+					if methodName=="AddParagraph" and type(key)=="string" and type(spec)=="string" then
+						options.Title=key
+						options.Content=spec
+					end
+					local compat=options
+					if methodName=="AddLabel" or methodName=="AddTitle" then options=options.Title or "" end
+					local result=base(host,options,...)
+					if type(result)=="table" then
+						if type(compat)=="table" and result.Set and not result.SetValue then
+							result.SetValue=function(item,value,silent) return item:Set(value,silent) end
+							if result.Get then result.GetValue=function(item) return item:Get() end end
+						end
+						if type(compat)=="table" and result.Set then
+							function result:OnChanged(callback)
+								local callbackField=(methodName=="AddKeybind" or methodName=="AddKeyPicker") and "ChangedCallback" or "Callback"
+								local previous=compat[callbackField]
+								compat[callbackField]=function(...)
+									if previous then previous(...) end
+									if callback then callback(...) end
+								end
+							end
+						end
+						if compat.Flag and methodName=="AddToggle" then Kovarite.Toggles[compat.Flag]=result end
+						local previous=getmetatable(result)
+						local previousIndex=previous and previous.__index
+						setmetatable(result,{__index=function(item,key)
+							if key=="Value" and item.Get then return item:Get() end
+							if type(previousIndex)=="function" then return previousIndex(item,key) end
+							if type(previousIndex)=="table" then return previousIndex[key] end
+						end})
+					end
+					return result
+				end
+			end
+		end
+	end
 end
 
 function Kovarite:_Prune()
@@ -3516,6 +3581,15 @@ end
 
 function Kovarite:CreateWindow(o)
 	o=o or {}
+	local normalDisplayOrder=o.DisplayOrder or 2147483647
+	-- Accept the most-used Obsidian/Linoria window options without changing
+	-- Kovarite's native configuration format.
+	o.SubTitle=o.SubTitle or o.Footer
+	o.ToggleKey=o.ToggleKey or o.ToggleKeybind
+	if typeof(o.Size)=="UDim2" then
+		o.Size=Vector2.new(o.Size.X.Offset,o.Size.Y.Offset)
+	end
+	if o.AlwaysOnTop then o.DisplayOrder=2147483647 end
 	self:_OpenConfigs(o.ConfigKey)
 	if o.ToggleKey then self.ToggleKeys={ o.ToggleKey } end
 	if o.ToggleKeys then self.ToggleKeys=o.ToggleKeys end
@@ -3946,6 +4020,16 @@ function Kovarite:CreateWindow(o)
 	function win:Center() center() end
 	function win:SetStatus(value) status.Text=tostring(value) end
 	function win:GetStatus() return status.Text end
+	function win:SetFooter(value) self:SetStatus(value) end
+	function win:ChangeTitle(value) headerTitle.Text=TC(value) end
+	function win:SetBackgroundImage(value) self:SetBackground(value) end
+	function win:SetAlwaysOnTop(value)
+		self.Gui.DisplayOrder=value and 2147483647 or normalDisplayOrder
+	end
+	function win:ShowTabInfo(name,description)
+		self:SetStatus(tostring(name or "") .. (description and ("  /  " .. tostring(description)) or ""))
+	end
+	function win:HideTabInfo() self:SetStatus(o.Status or "Ready") end
 	win._main,win._scale=main,scale
 	local opacity=math.clamp(o.BackgroundOpacity or .48,0,1)
 	local override=o.Background
@@ -4500,16 +4584,20 @@ function Kovarite:CreateWindow(o)
 	end
 
 	function win:AddTab(a,icon,parent)
+		local description
+		if type(parent)~="table" then description=parent parent=nil end
 		local name=type(a) == "table" and (a.Title or a.Name) or a
 		if type(a) == "table" then icon=a.Icon end
 		local tab={}
 		tab._name,tab._icon,tab._parent=name,icon,parent
+		tab.Description=description or (type(a)=="table" and a.Description)
 		tab._badge=type(a) == "table" and a.Badge or nil
 		tab._ctx={ win=win,tab=tab,tabName=parent and (tostring(parent._name) .. " > " .. tostring(name)) or name }
 		local btn=New("TextButton",{
 			Size=UDim2.new(1,0,0,40),BackgroundColor3="$Element",BackgroundTransparency=1,
 			Text="",AutoButtonColor=false,LayoutOrder=nextOrder(),Visible=parent == nil,Parent=side,
 		},{ Corner(5) })
+		tab._btn=btn
 		local pill=New("Frame",{
 			AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,0,0.5,0),Size=UDim2.fromOffset(3,0),
 			BackgroundColor3="$Accent",BorderSizePixel=0,Parent=btn,
@@ -4532,6 +4620,7 @@ function Kovarite:CreateWindow(o)
 
 		local expandedPos,expandedSize=label.Position,label.Size
 		local tipEntry={ label=btn,text=TC(name),cut=false }
+		tab._tipEntry=tipEntry
 		table.insert(Kovarite._tips,tipEntry)
 		local plainText=label.Text
 		local firstChar=(TC(name):match("^" .. utf8.charpattern) or "?"):upper()
@@ -4749,7 +4838,7 @@ function Kovarite:CreateWindow(o)
 			local sec={}
 			sec._ctx={ win=win,tab=tab,tabName=tab._ctx.tabName,section=co.Title }
 			if co.Title then table.insert(tab._sections,{ frame=card,title=co.Title }) end
-			local header2,divider
+			local header2,divider,descriptionLabel
 			local collapsible=(co.Title and co.Collapsible) and true or false
 			local collapseKey=collapsible and (co.CollapseFlag or ("section:" .. tostring(tab._ctx.tabName) .. ":" .. tostring(co.Title))) or nil
 			local arrow,setCollapsed
@@ -4770,6 +4859,13 @@ function Kovarite:CreateWindow(o)
 					Size=UDim2.new(1,0,0,1),BackgroundColor3="$Border",BackgroundTransparency=0.2,
 					BorderSizePixel=0,LayoutOrder=2,Parent=card,
 				})
+				if co.Description and co.Description~="" then
+					descriptionLabel=Text(card,TC(co.Description),{
+						Size=UDim2.new(1,-28,0,0),AutomaticSize=Enum.AutomaticSize.Y,TextWrapped=true,
+						TextYAlignment=Enum.TextYAlignment.Top,TextSize=11,TextColor3="$Sub",LayoutOrder=2,
+					})
+					divider.LayoutOrder=3
+				end
 				if collapsible then
 					arrow=Icon(header2,"chevron-down",14,"Sub",{
 						AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,co.Toggle and -66 or -14,0.5,0),ZIndex=2,
@@ -4784,7 +4880,7 @@ function Kovarite:CreateWindow(o)
 			end
 			local collapsed=false
 			local wrap=New("Frame",{
-				Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,ClipsDescendants=collapsible,LayoutOrder=3,Parent=card,
+				Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,ClipsDescendants=collapsible,LayoutOrder=descriptionLabel and 4 or 3,Parent=card,
 			})
 			local body=New("Frame",{
 				Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Parent=wrap,
@@ -4797,6 +4893,26 @@ function Kovarite:CreateWindow(o)
 				BorderSizePixel=0,Active=true,Visible=false,ZIndex=5,Parent=wrap,
 			})
 			sec.Body=body
+			function sec:SetVisible(value) card.Visible=value and true or false end
+			function sec:Show() self:SetVisible(true) end
+			function sec:Hide() self:SetVisible(false) end
+			function sec:SetDescription(value)
+				if value==nil or value=="" then
+					if descriptionLabel then descriptionLabel.Visible=false end
+					return
+				end
+				if not descriptionLabel then
+					descriptionLabel=Text(card,"",{
+						Size=UDim2.new(1,-28,0,0),AutomaticSize=Enum.AutomaticSize.Y,TextWrapped=true,
+						TextYAlignment=Enum.TextYAlignment.Top,TextSize=11,TextColor3="$Sub",LayoutOrder=2,
+					})
+					if divider then divider.LayoutOrder=3 end
+					wrap.LayoutOrder=4
+				end
+				descriptionLabel.Visible=true
+				descriptionLabel.Text=TC(value)
+			end
+			function sec:AddTabbox(spec) return tab:AddTabbox(spec) end
 			if collapsible then
 				function setCollapsed(v,instant)
 					v=v and true or false
@@ -4880,6 +4996,50 @@ function Kovarite:CreateWindow(o)
 		function tab:AddSection(a2,ic)
 			local co=type(a2) == "table" and a2 or { Title=a2,Icon=ic }
 			return createCard(co)
+		end
+		-- Obsidian/Linoria groupbox names map onto native Kovarite sections.
+		function tab:AddGroupbox(spec)
+			spec=type(spec)=="table" and table.clone(spec) or {Name=tostring(spec or "Group")}
+			spec.Title=spec.Title or spec.Name or "Group"
+			spec.Icon=spec.Icon or spec.IconName
+			if spec.Side==1 then spec.Side="Left" elseif spec.Side==2 then spec.Side="Right"
+			elseif type(spec.Side)=="string" then
+				local side=spec.Side:lower()
+				if side=="left" then spec.Side="Left" elseif side=="right" then spec.Side="Right" end
+			end
+			if spec.Collapsible==nil then spec.Collapsible=spec.DisableCollapsing~=true end
+			local group=self:AddSection(spec)
+			if spec.Visible==false then group:SetVisible(false) end
+			return group
+		end
+		function tab:AddLeftGroupbox(spec)
+			if type(spec)=="string" then spec={Name=spec} else spec=table.clone(spec or {}) end
+			spec.Side="Left"
+			return self:AddGroupbox(spec)
+		end
+		function tab:AddRightGroupbox(spec)
+			if type(spec)=="string" then spec={Name=spec} else spec=table.clone(spec or {}) end
+			spec.Side="Right"
+			return self:AddGroupbox(spec)
+		end
+		function tab:AddTabbox(spec)
+			spec=type(spec)=="table" and spec or {Name=spec}
+			local box={_tab=self,_name=spec.Name}
+			function box:AddTab(name,icon)
+				local sub=self._tab:AddSubTab(name,icon)
+				sub._tabbox=self
+				return sub
+			end
+			return box
+		end
+		function tab:AddLeftTabbox(name) return self:AddTabbox({Name=name,Side="Left"}) end
+		function tab:AddRightTabbox(name) return self:AddTabbox({Name=name,Side="Right"}) end
+		function tab:Show() return self:Select() end
+		function tab:Hide() return self._set(false) end
+		function tab:SetVisible(value) self._btn.Visible=value and true or false end
+		function tab:SetTooltip(value)
+			self._tooltip=value
+			if self._tipEntry then self._tipEntry.text=TC(value or self._name) end
 		end
 		function tab:AddHome(options)
 			full.Visible=true
@@ -5039,7 +5199,7 @@ function Kovarite:CreateWindow(o)
 		
 		local q=win._queued
 		win._queued=nil
-		win:Toggle(q==nil and true or q)
+		win:Toggle(q==nil and (o.AutoShow~=false) or q)
 	end
 	function win:PreviewLoading()
 		if self._intro or not gui.Parent then return end
@@ -5207,8 +5367,9 @@ function Kovarite:Destroy()
 	for _,w in self.Windows do if w.Gui.Parent then w.Gui:Destroy() end end
 	for _,t in {self._conns,self.Windows,self._index,self._configLists,self._binds,self._paints,self._glass,self._glassLayers,self._tips,self._scrollers,self._drops,self.Options,self.Flags,self._keybinds or {}} do table.clear(t) end
 end
-return Kovarite]]></ProtectedString></Properties></Item>
-<Item class="LocalScript" referent="RBX2"><Properties><string name="Name">StudioDemo</string><ProtectedString name="Source"><![CDATA[-- Kovarite 2.1 | Home, appearance and profiles
+return Kovarite
+]]></ProtectedString></Properties></Item>
+<Item class="LocalScript" referent="RBX2"><Properties><string name="Name">StudioDemo</string><ProtectedString name="Source"><![CDATA[-- Kovarite 2.2 | Home, appearance and profiles
 local ui = require(script.Parent:WaitForChild("Kovarite"))
 -- Edit this list to match the names you support.
 local supportedExecutors = {

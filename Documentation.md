@@ -1,6 +1,6 @@
 # Kovarite UI · Quick start
 
-**[Executor UI guide](Executor.md)** · [Copy the starter](#starter) · [Find a control](#snippets) · [Already have UI?](ClientGuide.md) · [Quick fixes](#quick-fixes) · [Reference](Reference.md)
+**[Executor UI guide](Executor.md)** · **[Obsidian compatibility](ObsidianCompatibility.md)** · [Copy the starter](#starter) · [Find a control](#snippets) · [Already have UI?](ClientGuide.md) · [Quick fixes](#quick-fixes) · [Reference](Reference.md)
 
 ## Starter
 
