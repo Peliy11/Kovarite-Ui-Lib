@@ -1,8 +1,8 @@
-# Kovarite UI 2.1
+# Kovarite UI 2.2
 
 **[Executor UI guide](Executor.md)** · **[Start here](Documentation.md#starter)** · [Copy a control](Documentation.md#snippets) · [Already have UI?](ClientGuide.md) · [Reference](Reference.md) · [Offline guide](https://github.com/Peliy11/Kovarite-Ui-Lib/raw/refs/heads/main/Kovarite-Guide.html)
 
-Build a Roblox window with your own tabs and controls. Themes, search and saved profiles are optional.
+Build a Roblox window with your own tabs and controls. The 2.2 release adds a compatibility layer for common Obsidian/Linoria UI calls. Themes, search and saved profiles are optional.
 
 ![Kovarite appearance settings with the Lunar theme](assets/Appearance.png)
 
@@ -17,6 +17,10 @@ The [Studio demo](StudioDemo.client.luau) opens on Home. Change the `supportedEx
 ## Executor UI
 
 Start with an existing `UI` object or window. [Create a dashboard](Executor.md#quick-start) · [Edit the support badge](Executor.md#compatibility) · [Save profiles](Executor.md#save-and-restore-preferences)
+
+## Switching from Obsidian
+
+Kovarite 2.2 accepts common Obsidian/Linoria calls for windows, tabs, left/right groupboxes, controls, flags and basic notifications. See the [compatibility table and example](ObsidianCompatibility.md). Obsidian add-ons and specialized widgets may still need edits.
 
 ## Your first window
 
