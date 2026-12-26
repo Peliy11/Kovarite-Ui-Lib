@@ -93,7 +93,7 @@ local Themes = {
 }
 
 local Library = {
-	Version = "3.0.0",
+	Version = "3.1.0",
 	Name = "Kovarite",
 	LocalPlayer = LocalPlayer,
 	IsRobloxFocused = true,
@@ -134,7 +134,8 @@ local Library = {
 
 	TweenInfo = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	NotifyTweenInfo = TweenInfo.new(0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-	WindowAnimationInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+	WindowAnimationInfo = TweenInfo.new(0.32, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+	WindowCloseInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 	TabTransitionInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
 	GroupboxTweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	RotatingChevronTweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -760,7 +761,7 @@ Library.ScreenGui = ScreenGui
 
 -- Forget theme data for instances that were destroyed (moving them elsewhere is fine).
 ScreenGui.DescendantRemoving:Connect(function(Object)
-	if Library.Registry[Object] or Library.Corners[Object] or PendingIcons[Object] then
+	if not Library.MovingWindow and (Library.Registry[Object] or Library.Corners[Object] or PendingIcons[Object]) then
 		task.defer(function()
 			if not Object:IsDescendantOf(ScreenGui) then
 				Library.Registry[Object] = nil
@@ -4650,7 +4651,7 @@ function Library:CreateWindow(Info)
 		end
 		local Stacked
 		local function Arrange()
-			local Narrow = Pages.AbsoluteSize.X / Library.DPIScale < 440
+			local Narrow = Main.Size.X.Offset - Window:GetSidebarWidth() < 440
 			if Narrow ~= Stacked then
 				Stacked = Narrow
 				ColumnLayout.FillDirection = Narrow and Enum.FillDirection.Vertical or Enum.FillDirection.Horizontal
@@ -5052,7 +5053,63 @@ function Library:CreateWindow(Info)
 
 	-- Show and hide -------------------------------------------------------------------------
 
-	local Hiding
+	-- Opening and closing fade the window and scale it around its center. Fading everything at once
+	-- needs a CanvasGroup, which blurs text, so the window only sits in one while it is moving.
+	local Group, GroupScale, Motion
+	local function EndMotion()
+		Motion = nil
+		if Group then
+			Library.MovingWindow = true
+			Main.Parent = ScreenGui
+			Library.MovingWindow = false
+			Group:Destroy()
+			Group, GroupScale = nil, nil
+		end
+	end
+	function Window:Animate(Opening, OnDone)
+		if not Library.Animations.ToggleWindow then
+			EndMotion()
+			Main.Visible = Opening
+			if OnDone then
+				OnDone()
+			end
+			return
+		end
+		local This = {}
+		Motion = This -- a newer animation takes over from wherever this one is
+		Main.Visible = true
+		if not Group then
+			local Middle = (Main.AbsolutePosition - ScreenGui.AbsolutePosition + Main.AbsoluteSize / 2) / ScreenGui.AbsoluteSize
+			Group = New("CanvasGroup", {
+				BackgroundTransparency = 1, Size = Scale(1, 1), AnchorPoint = Middle, Position = Scale(Middle.X, Middle.Y),
+				GroupTransparency = Opening and 1 or 0, Parent = ScreenGui,
+			})
+			GroupScale = New("UIScale", { Scale = Opening and 0.9 or 1, Parent = Group })
+			Library.MovingWindow = true
+			Main.Parent = Group
+			Library.MovingWindow = false
+		end
+		task.spawn(function()
+			if Opening then
+				RunService.Heartbeat:Wait() -- do not lose the start of the animation to a slow first frame
+			end
+			if Motion ~= This or not Group.Parent then
+				return
+			end
+			local Info2 = Opening and Library.WindowAnimationInfo or Library.WindowCloseInfo
+			Tween(GroupScale, { Scale = Opening and 1 or 0.93 }, Info2)
+			Tween(Group, { GroupTransparency = Opening and 0 or 1 }, Info2)
+			task.wait(Info2.Time)
+			if Motion == This then
+				Main.Visible = Opening
+				EndMotion()
+				if OnDone then
+					OnDone()
+				end
+			end
+		end)
+	end
+
 	function Window:Toggle(Value)
 		if Library.Unloaded or (Library.ActiveLoading and (Value == true or not Library.Toggled)) then
 			return
@@ -5067,23 +5124,7 @@ function Library:CreateWindow(Info)
 		if Info.UnlockMouseWhileOpen then
 			ModalElement.Modal = Value
 		end
-		if Hiding then
-			Hiding:Cancel()
-			Main.Position, Hiding = Window.RestPosition, nil
-		end
 		if Value then
-			Main.Visible = true
-			if Library.Animations.ToggleWindow then
-				local Rest = Main.Position
-				Window.RestPosition = Rest
-				Main.Position = Rest + Offset(0, 14)
-				Hiding = Tween(Main, { Position = Rest }, Library.WindowAnimationInfo)
-				Hiding.Completed:Once(function(State)
-					if State == Enum.PlaybackState.Completed then
-						Hiding = nil
-					end
-				end)
-			end
 			if not Library.IsMobile then
 				BindCursor()
 			end
@@ -5093,19 +5134,13 @@ function Library:CreateWindow(Info)
 		else
 			CloseMenus()
 			TooltipLabel.Visible = false
-			Main.Visible = false
 			RestoreMouse()
 		end
+		Window:Animate(Value)
 	end
 	function Library:Toggle(Value)
 		return Window:Toggle(Value)
 	end
-	Main.InputBegan:Connect(function(Input) -- grabbing the window mid-animation should not snap it back
-		if IsClick(Input) and Hiding then
-			Hiding:Cancel()
-			Hiding = nil
-		end
-	end)
 
 	Library:GiveSignal(UserInputService.InputBegan:Connect(function(Input)
 		if Library.Unloaded then
@@ -5591,6 +5626,8 @@ function Library:Unload()
 		return
 	end
 	RestoreMouse()
+	CloseMenus()
+	local Window, WasOpen = Library.Window, Library.Toggled
 	Library.Unloaded, Library.Toggled = true, false
 	for _, Connection in Library.Signals do
 		if typeof(Connection) == "RBXScriptConnection" then
@@ -5600,7 +5637,14 @@ function Library:Unload()
 	for _, Callback in table.clone(Library.UnloadSignals) do
 		Library:SafeCallback(Callback)
 	end
-	ScreenGui:Destroy()
+	if Window and WasOpen and Library.Animations.ToggleWindow then
+		Floats.Visible, Overlay.Visible, NotificationLayer.Visible, ModalElement.Modal = false, false, false, false
+		Window:Animate(false, function()
+			ScreenGui:Destroy()
+		end)
+	else
+		ScreenGui:Destroy()
+	end
 	for _, Store in {
 		Library.Signals, Library.UnloadSignals, Library.Registry, Library.Corners, Library.SpecificCorners, Library.Scales, Library.Tabs,
 		Library.Notifications, Library.Dialogues, Library.KeybindToggles, Library.DependencyBoxes, Library.DraggableElements,

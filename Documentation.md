@@ -27,6 +27,17 @@ local Window = Library:CreateWindow({
 | `DisableSearch` | `false` | Hides the search box |
 | `Home` | | Adds the home page. Same options as below |
 
+### Open and close animation
+
+The window fades and scales when it opens, hides and unloads. Change the speed, or turn it off:
+
+```lua
+Library.WindowAnimationInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out) -- open
+Library.WindowCloseInfo = TweenInfo.new(0.3) -- close
+
+local Window = Library:CreateWindow({ Title = "My script", Animations = { ToggleWindow = false } }) -- off
+```
+
 ## Home page
 
 ```lua
