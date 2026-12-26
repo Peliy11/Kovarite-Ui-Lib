@@ -1,63 +1,79 @@
-# Kovarite UI 2.2.2
+# Kovarite UI 3
 
-**[Executor UI guide](Executor.md)** · **[Start here](Documentation.md#starter)** · [Copy a control](Documentation.md#snippets) · [Already have UI?](ClientGuide.md) · [Reference](Reference.md) · [Offline guide](https://github.com/Peliy11/Kovarite-Ui-Lib/raw/refs/heads/main/Kovarite-Guide.html)
+A fast, good-looking Roblox UI library that runs Obsidian scripts as they are.
 
-Build a Roblox window with your own tabs and controls. The 2.2.2 release expands the Lucide icon registry and adds custom icon registration on top of the Obsidian/Linoria compatibility layer. Themes, search and saved profiles are optional.
+![Kovarite home page](assets/Home.png)
 
-![Kovarite appearance settings with the Lunar theme](assets/Appearance.png)
+## Already using Obsidian?
 
-Drag the title bar or logo past any screen edge. If the title bar goes out of reach, click **Recenter** at the bottom of the screen. [Window options](Reference.md#window-options) let you keep the window on screen or change its display order.
-
-## Home page
-
-The [Studio demo](StudioDemo.client.luau) opens on Home. Change the `supportedExecutors` list at the top of the demo to update the compatibility badge. The library keeps Home optional for custom windows.
-
-[Copy the Home page snippet](Documentation.md#home-page) · [Customize shortcuts](Reference.md#home-page)
-
-## Executor UI
-
-Start with an existing `UI` object or window. [Create a dashboard](Executor.md#quick-start) · [Edit the support badge](Executor.md#compatibility) · [Save profiles](Executor.md#save-and-restore-preferences)
-
-## Switching from Obsidian
-
-Kovarite 2.2.2 accepts common Obsidian/Linoria calls for windows, tabs, left/right groupboxes, controls, flags and basic notifications. Its Lucide registry covers more common icon names; use `UI:RegisterIcon("calendar-dot", 123456789)` for a newer uploaded asset. See the [compatibility table and example](ObsidianCompatibility.md). Obsidian add-ons and specialized widgets may still need edits.
-
-## Your first window
-
-1. Insert the [Studio model](KovariteStudio.rbxmx) under **StarterPlayer → StarterPlayerScripts**.
-2. Open **KovariteStudio → StudioDemo**. Replace the demo code with the starter below. Leave the **Kovarite** ModuleScript beside it.
-3. Press **Play**, then click **Say hello**. You should see **Your UI works.**
+Change the repo line. That is the whole move.
 
 ```lua
-local UI = require(script.Parent:WaitForChild("Kovarite"))
+-- before
+local repo = "https://raw.githubusercontent.com/deividcomsono/Obsidian/main/"
+-- after
+local repo = "https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/"
 
-local Window = UI:CreateWindow({
-    Title = "My UI",
-    Theme = "Lunar",
-    ConfigKey = "MyUI",
-})
+local Library = loadstring(game:HttpGet(repo .. "Library.lua"))()
+local ThemeManager = loadstring(game:HttpGet(repo .. "addons/ThemeManager.lua"))()
+local SaveManager = loadstring(game:HttpGet(repo .. "addons/SaveManager.lua"))()
+```
 
-local Home = Window:AddTab("Home", "layout-dashboard")
-local Box = Home:AddSection({Title = "General", Side = "Full"})
+Your tabs, groupboxes, flags, keybinds and callbacks stay the same, and configs you saved with Obsidian use the same folder and format.
 
-Box:AddButton({
-    Title = "Say hello",
-    Callback = function()
-        UI:Success("Hello!", "Your UI works.", 3)
+## Your first script
+
+```lua
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua"))()
+
+local Window = Library:CreateWindow({ Title = "My script", Footer = "v1.0" })
+local Main = Window:AddTab("Main", "house")
+local Box = Main:AddLeftGroupbox("Player", "user")
+
+Box:AddToggle("Fly", {
+    Text = "Fly",
+    Default = false,
+    Callback = function(Value)
+        print("Fly is", Value)
     end,
 })
 ```
 
-[Add a toggle](Documentation.md#toggle) · [Add a slider](Documentation.md#slider) · [Choose themes](Documentation.md#themes) · [Save profiles](Documentation.md#profiles) · [Customize loading](Documentation.md#loading-screen)
+Press **RightControl** to hide or show the menu. **Ctrl + K** searches every control.
 
-## Examples
+Next: [copy any control](Documentation.md) · [see everything in one script](Example.lua)
 
-- [Starter](examples/Quickstart.client.luau) opens a single Home tab.
-- [Studio demo](StudioDemo.client.luau) includes Home, appearance and profile settings.
-- [Five-tab example](examples/ArsenalUI.client.luau) shows custom previews and navigation.
+## What you get
 
-[Library source](Library.lua) · [Download Studio model](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/KovariteStudio.rbxmx) · [MIT license](LICENSE)
+| | |
+|---|---|
+| **Home page** | Your Roblox profile, friends online and in the server, ping, FPS, Discord invite, rejoin, changelog |
+| **Live themes** | 18 themes that fade in while the menu is open, four of them with pictures, plus a glass effect |
+| **Controls** | Toggle, checkbox, slider, dropdown, input, button, keybind, color picker, progress, image, video, 3D viewport |
+| **Layout** | Tabs, sub tabs, categories, tabboxes, collapsing cards, cards that float outside the window |
+| **Saving** | Configs, autoload, custom themes and a default theme |
+| **Extras** | Search, notifications, dialogs, loading screen, key system tab, mobile buttons |
+
+![Aurora theme](assets/Aurora.png)
+
+![Color picker](assets/ColorPicker.png)
+
+## Differences from Obsidian
+
+- The look is Kovarite's, so the default window is 820 × 540 and rounder. `Size` and `CornerRadius` still work.
+- A few settings for Obsidian's own layout are accepted but do nothing here, because cards size themselves (`Resize`, `RefreshSides`).
+- Dependency boxes update at the end of the frame instead of at once.
+
+## Coming from Kovarite 2?
+
+Version 3 is a new library with a new API. Version 2 still works from its own folder:
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/legacy/v2/Library.lua"))()
+```
+
+Its guides are in [legacy/v2](legacy/v2).
 
 ## Credits
 
-Adapted from NextUI v1.3.5 by Len. Uses Lucide icon references from Fluent by dawid, plus additional Roblox-ready Lucide asset IDs. The upstream copyright and license notices are included in [Library.lua](Library.lua).
+Made by Peliy11. API and addons from [Obsidian](https://github.com/deividcomsono/Obsidian) by deividcomsono. Home page inspired by [Luna](https://github.com/Nebula-Softworks/Luna-Interface-Suite) by Nebula Softworks. Icons from [Lucide](https://lucide.dev). [MIT license](LICENSE).

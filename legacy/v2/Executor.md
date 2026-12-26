@@ -5,10 +5,10 @@
 ## Library loadstring
 
 ```lua
-local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua"))()
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/legacy/v2/Library.lua"))()
 ```
 
-This line downloads and runs the [Kovarite 2.2.2 source](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua). It gives you `UI` without opening the demo. Review the source before running it. For Studio, use the [ModuleScript starter](Documentation.md#starter).
+This line downloads and runs the [Kovarite 2.2.2 source](https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/legacy/v2/Library.lua). It gives you `UI` without opening the demo. Review the source before running it. For Studio, use the [ModuleScript starter](Documentation.md#starter).
 
 **Use the import once.** Both complete examples below include it.
 
@@ -24,7 +24,7 @@ This line downloads and runs the [Kovarite 2.2.2 source](https://raw.githubuserc
 Copy this whole block into an empty script. If you already have `UI`, start at `local Window`. Click **Say hello** on Home to test the notification.
 
 ```lua
-local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua"))()
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/legacy/v2/Library.lua"))()
 
 local Window = UI:CreateWindow({
     Title = "My UI",
@@ -95,7 +95,7 @@ The badge displays your list. It cannot verify functionality or safety.
 Use this example instead of Quick start. It puts a notification preference and a preview button on Home. Drag the slider, then click **Preview message** to see the duration change. Turn off **Show messages** to suppress the preview.
 
 ```lua
-local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua"))()
+local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/legacy/v2/Library.lua"))()
 
 local Window = UI:CreateWindow({
     Title = "Atlas",

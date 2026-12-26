@@ -5,7 +5,7 @@ Kovarite 2.2.2 includes a compatibility layer for the everyday Obsidian/Linoria 
 ## Quick start
 
 ```lua
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Library.lua"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/legacy/v2/Library.lua"))()
 
 local Window = Library:CreateWindow({
     Title = "My Hub",
