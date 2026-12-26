@@ -91,11 +91,10 @@ Menu:AddToggle("KeybindMenuOpen", {
 		Library.KeybindFrame.Visible = Value
 	end,
 })
-Menu:AddLabel("Menu key"):AddKeyPicker("MenuKeybind", { Default = "RightControl", NoUI = true, Text = "Menu key" })
+Menu:AddMenuKey("Toggle UI key") -- click it, press a key, and that key opens the menu from now on
 Menu:AddButton("Unload", function()
 	Library:Unload()
 end)
-Library.ToggleKeybind = Options.MenuKeybind
 
 ThemeManager:SetLibrary(Library)
 SaveManager:SetLibrary(Library)

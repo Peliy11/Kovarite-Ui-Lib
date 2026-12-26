@@ -27,6 +27,17 @@ local Window = Library:CreateWindow({
 | `DisableSearch` | `false` | Hides the search box |
 | `Home` | | Adds the home page. Same options as below |
 
+### Change the toggle key
+
+Add a button to your settings that lets people pick the key that opens and closes the menu:
+
+```lua
+local Menu = Settings:AddLeftGroupbox("Menu", "wrench")
+Menu:AddMenuKey("Toggle UI key")
+```
+
+The key is remembered for next time. Its flag is `MenuKeybind`; if you use SaveManager, add `SaveManager:SetIgnoreIndexes({ "MenuKeybind" })` so configs do not change it.
+
 ### Open and close animation
 
 The window fades and scales when it opens, hides and unloads. Change the speed, or turn it off:

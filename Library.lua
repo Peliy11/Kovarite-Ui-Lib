@@ -5435,6 +5435,46 @@ function Library.AddHomePage(Window)
 	Window.CreateHomeTab = Window.AddHomeTab
 end
 
+-- Settings: a row that changes the key that opens and closes the menu. The choice is
+-- remembered in Kovarite/menu-key.json, so it is still there next time.
+local MENU_KEY_FILE = "Kovarite/menu-key.json"
+
+function BaseGroupbox:AddMenuKey(Text)
+	local Current = Library.ToggleKeybind
+	local Last = { typeof(Current) == "EnumItem" and Current.Name or "RightControl", {} }
+	pcall(function()
+		local Saved = isfile(MENU_KEY_FILE) and HttpService:JSONDecode(readfile(MENU_KEY_FILE))
+		if Saved and Enum.KeyCode[Saved.Key] then
+			Last = { Saved.Key, Saved.Modifiers or {} }
+		end
+	end)
+
+	local Label = self:AddLabel(Text or "Toggle UI key")
+	Label:AddKeyPicker("MenuKeybind", {
+		Default = Last[1], DefaultModifiers = Last[2], Mode = "Toggle", Modes = { "Toggle" }, NoUI = true,
+		Text = "Toggle UI", Blacklisted = { "MB1", "MB2", "MB3" },
+	})
+	local Picker = Options.MenuKeybind
+	Library.ToggleKeybind = Picker
+	Picker:OnChanged(function()
+		if Picker.Value == "None" then -- without a key the menu could never be opened again
+			Picker:SetValue({ Last[1], "Toggle", Last[2] })
+			return
+		end
+		if Picker.Value == Last[1] and table.concat(Picker.Modifiers) == table.concat(Last[2]) then
+			return
+		end
+		Last = { Picker.Value, table.clone(Picker.Modifiers) }
+		pcall(function()
+			if not isfolder("Kovarite") then
+				makefolder("Kovarite")
+			end
+			writefile(MENU_KEY_FILE, HttpService:JSONEncode({ Key = Last[1], Modifiers = Last[2] }))
+		end)
+	end)
+	return Label
+end
+
 --// 12. Loading screen \\-------------------------------------------------------------------
 
 function Library:CreateLoading(Info)
