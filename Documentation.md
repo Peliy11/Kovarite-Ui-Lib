@@ -266,3 +266,42 @@ Library:Unload()
 ```
 
 The X button asks first, then does the same.
+
+## Key system
+
+`Library:AskKey` shows a key screen and waits. It returns the accepted key, or `nil` if the player closed it. A key that worked before is remembered.
+
+With [Junkie](https://jnkie.com), put this in your script's **UI source** and the script itself in the **Script** tab:
+
+```lua
+local Key = Library:AskKey({
+	Title = "My script",
+	Text = "Get a key, then paste it below.",
+	Junkie = { Service = "service name", Identifier = "your Junkie user ID", Provider = "provider name" },
+})
+Library:Unload()
+
+if not Key then
+	getgenv().UI_CLOSED = true
+	return
+end
+getgenv().SCRIPT_KEY = Key
+```
+
+For another key service, pass your own functions instead of `Junkie`:
+
+```lua
+Library:AskKey({
+	Title = "My script",
+	Check = function(Key) return Key == "test", "Wrong key." end, -- accepted, message
+	GetLink = function() return "https://example.com/key" end, -- optional, adds the Get key button
+})
+```
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `Title`, `Text`, `Icon` | | What the screen shows |
+| `Theme` | | Theme for the screen |
+| `SaveKey` | `true` | Remember the key for next time |
+
+The screen alone does not protect a script: anyone can skip code that runs on their own PC. The protection comes from Junkie, which only hands out the Script tab's code for a valid key.

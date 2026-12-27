@@ -5646,6 +5646,238 @@ function Library:CreateLoading(Info)
 	return Loading
 end
 
+--// Key screen \\--------------------------------------------------------------------------
+
+local KeyMessages = {
+	KEY_INVALID = "That key isn't valid. Check it and try again.",
+	KEY_EXPIRED = "That key has expired. Get a new one.",
+	KEY_INVALIDATED = "That key was disabled or already used. Get a new one.",
+	HWID_MISMATCH = "That key belongs to another device. Ask for a HWID reset.",
+	HWID_BANNED = "This device is blocked.",
+	SERVICE_MISMATCH = "That key is for a different script.",
+	SERVICE_NOT_FOUND = "The key service isn't set up correctly. Tell the script owner.",
+	PREMIUM_REQUIRED = "This script needs a premium key.",
+	TIER_MINIMUM_NOT_SATISFIED = "This script needs a higher tier key.",
+	DISCORD_REDEEM_REQUIRED = "Redeem this key in the Discord server first.",
+	DISCORD_USER_BANNED = "Your Discord account is blocked.",
+	["http 400"] = "The key service isn't set up correctly. Tell the script owner.",
+	["http 403"] = "This device is blocked.",
+	["http 429"] = "Too many tries. Wait a moment.",
+	RATE_LIMITTED = "Too many tries. Wait a moment.", -- spelled like this by Junkie
+}
+local DeadKeys = { KEY_INVALID = true, KEY_EXPIRED = true, KEY_INVALIDATED = true }
+local NO_ANSWER = "Couldn't reach the key service. Try again."
+
+-- Check(Key) -> accepted, error code. GetLink() -> link, error code.
+local function JunkieKeys(Config)
+	assert(Config.Service and Config.Identifier, "AskKey: Junkie needs Service and Identifier")
+	local Junkie
+	local function Load()
+		if not Junkie then
+			local Sdk = loadstring(game:HttpGet("https://jnkie.com/sdk/library.lua"))()
+			Sdk.service, Sdk.identifier, Sdk.provider = Config.Service, tostring(Config.Identifier), Config.Provider
+			Junkie = Sdk
+		end
+		return Junkie
+	end
+	return function(Key)
+		local Result = Load().check_key(Key)
+		-- A one-time key can only be checked once. Junkie's own loader still decides if it may run.
+		return Result.valid == true or Result.error == "ALREADY_USED", Result.error
+	end, Config.Provider and function()
+		return Load().get_key_link()
+	end or nil
+end
+
+-- Shows a key screen and waits. Returns the accepted key, or nil if the player closed it.
+function Library:AskKey(Info)
+	Info = Library:Validate(Info, { Title = "Kovarite", Text = "Enter your key to continue.", SaveKey = true })
+	local Check, GetLink = Info.Check, Info.GetLink
+	if Info.Junkie then
+		Check, GetLink = JunkieKeys(Info.Junkie)
+	end
+	assert(type(Check) == "function", "AskKey needs Junkie = { ... } or a Check function")
+
+	local Name = string.gsub(tostring(Info.Junkie and Info.Junkie.Service or Info.Title), "[^%w_%-]", "_")
+	local File = "Kovarite/keys/" .. Name .. ".txt"
+	local function Save(Key)
+		pcall(function()
+			for _, Folder in { "Kovarite", "Kovarite/keys" } do
+				if not isfolder(Folder) then
+					makefolder(Folder)
+				end
+			end
+			writefile(File, Key)
+		end)
+	end
+	local function Try(Key)
+		local Success, Accepted, Code = pcall(Check, Key)
+		if not Success then
+			warn("[Kovarite] key check failed: " .. tostring(Accepted))
+			return false, NO_ANSWER
+		end
+		if Accepted then
+			return true
+		end
+		if Code and not KeyMessages[Code] then
+			warn("[Kovarite] key check: " .. tostring(Code))
+		end
+		return false, KeyMessages[Code] or (Info.Junkie and NO_ANSWER) or Code or KeyMessages.KEY_INVALID, Code
+	end
+
+	-- A key that is already set, or the one from last time, skips the screen.
+	local Problem
+	local Preset = getgenv().SCRIPT_KEY
+	if type(Preset) == "string" and Preset ~= "" and Try(Preset) then
+		return Preset
+	end
+	if Info.SaveKey then
+		local Read, Saved = pcall(function()
+			return isfile(File) and readfile(File)
+		end)
+		if Read and Saved and Saved ~= "" and Saved ~= Preset then
+			local Accepted, Text, Code = Try(Saved)
+			if Accepted then
+				return Saved
+			end
+			Problem = Text
+			if DeadKeys[Code] then
+				Save("")
+			end
+		end
+	end
+	if Info.Theme then
+		Library:SetTheme(Info.Theme, true)
+	end
+
+	local Done, Accepted, Busy = false, nil, false
+	local Width = math.min(400, workspace.CurrentCamera.ViewportSize.X - 24)
+	local Frame = New("Frame", {
+		Name = "KeyScreen", AnchorPoint = V2(0.5, 0.5), Position = Scale(0.5, 0.5), Size = Offset(Width, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = "BackgroundColor", Active = true, ZIndex = 60, Parent = ScreenGui,
+	})
+	Corner(Frame, 1)
+	Stroke(Frame)
+	AddScale(Frame)
+	Pad(Frame, 20, 16, 20, 20)
+	List(Frame, 12)
+
+	local Head = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 32), Active = true, Parent = Frame })
+	List(Head, 10, "X")
+	IconLabel(Info.Icon or "kovarite", 28, Info.Icon and Color3.new(1, 1, 1) or "FontColor", { Parent = Head })
+	Flex(New("TextLabel", { FontFace = "FontBold", TextSize = 17, Size = Scale(0, 1), Text = Info.Title, LayoutOrder = 1, Parent = Head }))
+	local Close = New("TextButton", { Name = "Close", BackgroundTransparency = 1, Size = Offset(28, 28), Text = "", LayoutOrder = 2, Parent = Head })
+	IconLabel("x", 18, "SubColor", { AnchorPoint = V2(0.5, 0.5), Position = Scale(0.5, 0.5), Parent = Close })
+	Library:MakeDraggable(Frame, Head, true)
+
+	local function Line(Order, Text, Key)
+		return New("TextLabel", {
+			Size = Scale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, Text = Text, TextColor3 = Key, LayoutOrder = Order, Parent = Frame,
+		})
+	end
+	Line(1, Info.Text, "SubColor")
+	local Field = New("Frame", { BackgroundColor3 = "MainColor", Size = UDim2.new(1, 0, 0, 38), LayoutOrder = 2, Parent = Frame })
+	Corner(Field, 0.6)
+	Stroke(Field)
+	local KeyBox = New("TextBox", {
+		Name = "KeyBox", BackgroundTransparency = 1, Position = Offset(12, 0), Size = UDim2.new(1, -24, 1, 0), Text = "", PlaceholderText = "Paste your key here",
+		ClearTextOnFocus = false, ClipsDescendants = true, Parent = Field,
+	})
+	local Status = Line(3, "", "SubColor")
+	Status.Name = "Status"
+	local function Say(Text, Bad)
+		Status.Text, Status.Visible = Text, Text ~= ""
+		Apply(Status, { TextColor3 = Bad and "RedColor" or "SubColor" })
+	end
+	Say(Problem or "", true)
+
+	local Row = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 36), LayoutOrder = 4, Parent = Frame })
+	List(Row, 10, "X")
+	local function RowButton(Order, Text, Main)
+		local Button = New("TextButton", {
+			Name = Text, Size = Scale(0, 1), Text = Text, BackgroundColor3 = Main and "AccentColor" or "MainColor", TextColor3 = Main and "OnAccent" or "FontColor",
+			LayoutOrder = Order, Parent = Row,
+		})
+		Corner(Button, 0.6)
+		if not Main then
+			Stroke(Button)
+		end
+		Flex(Button)
+		return Button
+	end
+	-- One request at a time, however often the buttons are pressed.
+	local function Run(Text, Func)
+		if Busy or Done then
+			return
+		end
+		Busy = true
+		Say(Text)
+		Func()
+		Busy = false
+	end
+
+	if GetLink then
+		RowButton(1, "Get key").MouseButton1Click:Connect(function()
+			Run("Getting your link...", function()
+				local Success, Link, Code = pcall(GetLink)
+				if Done then
+					return
+				end
+				if not Success or type(Link) ~= "string" then
+					warn("[Kovarite] key link failed: " .. tostring(Success and Code or Link))
+					return Say(KeyMessages[Code] or "Couldn't get a link. Try again.", true)
+				end
+				if setclipboard and pcall(setclipboard, Link) then
+					Say("Link copied. Open it in your browser, then paste your key here.")
+				else
+					KeyBox.Text = Link
+					Say("Copy this link into your browser, then paste your key here.")
+				end
+			end)
+		end)
+	end
+	local function Submit()
+		local Key = string.match(KeyBox.Text, "^%s*(.-)%s*$")
+		if Key == "" then
+			return Say("Paste your key first.", true)
+		end
+		Run("Checking your key...", function()
+			local Good, Text = Try(Key)
+			if Done then
+				return
+			end
+			if not Good then
+				return Say(Text, true)
+			end
+			if Info.SaveKey then
+				Save(Key)
+			end
+			Accepted, Done = Key, true
+		end)
+	end
+	RowButton(2, "Continue", true).MouseButton1Click:Connect(Submit)
+	KeyBox.FocusLost:Connect(function(Enter)
+		if Enter then
+			Submit()
+		end
+	end)
+	Close.MouseButton1Click:Connect(function()
+		Done = true
+	end)
+
+	local WasModal = ModalElement.Modal
+	ModalElement.Modal = true -- frees the mouse in first person games
+	repeat
+		task.wait()
+	until Done or Library.Unloaded
+	Done = true
+	if not Library.Unloaded then
+		ModalElement.Modal = WasModal
+		Frame:Destroy()
+	end
+	return Accepted
+end
+
 --// 13. Unload \\---------------------------------------------------------------------------
 
 local function RefreshSpecialDropdowns(SpecialType)
