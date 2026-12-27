@@ -15,7 +15,31 @@ local HttpService: HttpService = cloneref(game:GetService("HttpService"))
 
 --// Fix is_____ functions for shitsploits, those functions should never error, only return a boolean. (why is this still a problem in the big 2026)
 local isfolder, isfile, listfiles = isfolder, isfile, listfiles
-local isfolder_copy, isfile_copy, listfiles_copy = clonefunction(isfolder), clonefunction(isfile), clonefunction(listfiles)
+local makefolder, writefile, readfile, delfile = makefolder, writefile, readfile, delfile
+
+--// Some executors have no file functions. Keep files in memory there, so the menu still works (nothing is kept after leaving).
+if not (isfolder and isfile and listfiles and makefolder and writefile and readfile and delfile) then
+    local Files, Folders = {}, {}
+    isfolder = function(path) return Folders[path] == true end
+    isfile = function(path) return Files[path] ~= nil end
+    makefolder = function(path) Folders[path] = true end
+    writefile = function(path, data) Files[path] = data end
+    readfile = function(path) return assert(Files[path], "file not found") end
+    delfile = function(path) Files[path] = nil end
+    listfiles = function(folder)
+        local List = {}
+        for path in Files do
+            if string.sub(path, 1, #folder + 1) == folder .. "/" then table.insert(List, path) end
+        end
+        return List
+    end
+end
+
+local function copyfunc(func)
+    local success, copy = pcall(clonefunction, func)
+    return if success and copy then copy else func
+end
+local isfolder_copy, isfile_copy, listfiles_copy = copyfunc(isfolder), copyfunc(isfile), copyfunc(listfiles)
 local isfolder_success, isfolder_error = pcall(function() return isfolder_copy("test" .. tostring(math.random(1000000, 9999999))) end)
 
 if isfolder_success == false or typeof(isfolder_error) ~= "boolean" then
@@ -387,7 +411,7 @@ function SaveManager:BuildFolderTree(SkipWhenCreated: boolean?)
     for _, Path in Paths do
         if isfolder(Path) then continue end
         
-        makefolder(Path)
+        pcall(makefolder, Path)
     end
 
     return true
@@ -408,7 +432,7 @@ function SaveManager:CheckSubFolder(CreateFolder: boolean)
         return FolderExists
     end
 
-    makefolder(SubFolderPath)
+    pcall(makefolder, SubFolderPath)
     return true
 end
 

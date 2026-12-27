@@ -77,3 +77,11 @@ Its guides are in [legacy/v2](legacy/v2).
 ## Credits
 
 Made by Peliy11. API and addons from [Obsidian](https://github.com/deividcomsono/Obsidian) by deividcomsono. Home page inspired by [Luna](https://github.com/Nebula-Softworks/Luna-Interface-Suite) by Nebula Softworks. Icons from [Lucide](https://lucide.dev). [MIT license](LICENSE).
+
+## It does not load
+
+Run this. It shows on screen which step fails and which functions your executor is missing:
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Peliy11/Kovarite-Ui-Lib/main/Check.lua"))()
+```
