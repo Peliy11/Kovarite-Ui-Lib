@@ -5751,15 +5751,15 @@ function Library:AskKey(Info)
 	end
 
 	local Done, Accepted, Busy = false, nil, false
-	local Width = math.min(400, workspace.CurrentCamera.ViewportSize.X - 24)
 	local Frame = New("Frame", {
-		Name = "KeyScreen", AnchorPoint = V2(0.5, 0.5), Position = Scale(0.5, 0.5), Size = Offset(Width, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		Name = "KeyScreen", AnchorPoint = V2(0.5, 0.5), Position = Scale(0.5, 0.5), Size = UDim2.new(1, -24, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = "BackgroundColor", Active = true, ZIndex = 60, Parent = ScreenGui,
 	})
 	Corner(Frame, 1)
 	Stroke(Frame)
 	AddScale(Frame)
 	Pad(Frame, 20, 16, 20, 20)
+	New("UISizeConstraint", { MaxSize = V2(400, math.huge), Parent = Frame })
 	List(Frame, 12)
 
 	local Head = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 32), Active = true, Parent = Frame })
@@ -5876,6 +5876,100 @@ function Library:AskKey(Info)
 		Frame:Destroy()
 	end
 	return Accepted
+end
+
+--// Supported executors \\-----------------------------------------------------------------
+
+function Library:GetExecutor()
+	local Identify = identifyexecutor or getexecutorname
+	local Success, Name = pcall(function()
+		return (Identify())
+	end)
+	return Success and type(Name) == "string" and Name ~= "" and Name or "Unknown"
+end
+
+-- Shows a warning when the player's executor is not in the list. Returns whether it is supported.
+-- "I understand" closes it. "Ignore" also stops it from coming back for this executor.
+function Library:CheckExecutor(Info)
+	Info = Library:Validate(Info, { Title = "Unsupported executor", Supported = {}, Wait = false })
+	local Executor = Library:GetExecutor()
+	for _, Name in Info.Supported do
+		if string.find(string.lower(Executor), string.lower(Name), 1, true) then
+			return true
+		end
+	end
+	local File = "Kovarite/ignored-executor.txt"
+	local Read, Ignored = pcall(function()
+		return isfile(File) and readfile(File)
+	end)
+	if Read and Ignored == Executor then
+		return false
+	end
+
+	local Old = ScreenGui:FindFirstChild("ExecutorWarning")
+	if Old then
+		Old:Destroy()
+	end
+	local Frame = New("Frame", {
+		Name = "ExecutorWarning", AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, -12), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 70,
+		Size = UDim2.new(1, -24, 0, 0), BackgroundColor3 = "BackgroundColor", Active = true, Parent = ScreenGui,
+	})
+	Corner(Frame, 1)
+	Stroke(Frame)
+	AddScale(Frame)
+	Pad(Frame, 18, 16, 18, 18)
+	New("UISizeConstraint", { MaxSize = V2(380, math.huge), Parent = Frame })
+	List(Frame, 12)
+	Tween(Frame, { Position = UDim2.new(0.5, 0, 0, 24) }, Library.WindowAnimationInfo)
+
+	local Head = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 24), Active = true, Parent = Frame })
+	List(Head, 10, "X")
+	IconLabel("circle-alert", 22, "AccentColor", { Parent = Head })
+	Flex(New("TextLabel", { FontFace = "FontBold", TextSize = 16, Size = Scale(0, 1), Text = Info.Title, LayoutOrder = 1, Parent = Head }))
+	Library:MakeDraggable(Frame, Head, true)
+	local Text = Info.Text or (Executor == "Unknown" and "We couldn't tell which executor you use, so some features may not work."
+		or Executor .. " isn't on our supported list, so some features may not work.")
+	if not Info.Text and #Info.Supported > 0 then
+		Text = Text .. "\n\nSupported: " .. table.concat(Info.Supported, ", ")
+	end
+	New("TextLabel", {
+		Name = "Text", Size = Scale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, Text = Text, TextColor3 = "SubColor", LayoutOrder = 1, Parent = Frame,
+	})
+	local Row = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 34), LayoutOrder = 2, Parent = Frame })
+	List(Row, 10, "X")
+	local Closed = false
+	for Order, Name in { "Ignore", "I understand" } do
+		local Main = Order == 2
+		local Button = New("TextButton", {
+			Name = Name, Size = Scale(0, 1), Text = Name, BackgroundColor3 = Main and "AccentColor" or "MainColor", TextColor3 = Main and "OnAccent" or "FontColor",
+			Modal = true, LayoutOrder = Order, Parent = Row, -- Modal frees the mouse in first person games
+		})
+		Corner(Button, 0.6)
+		if not Main then
+			Stroke(Button)
+		end
+		Flex(Button)
+		Button.MouseButton1Click:Connect(function()
+			if Closed then
+				return
+			end
+			Closed = true
+			if not Main then
+				pcall(function()
+					if not isfolder("Kovarite") then
+						makefolder("Kovarite")
+					end
+					writefile(File, Executor)
+				end)
+			end
+			Frame:Destroy()
+			Library:SafeCallback(Info.Callback, Name)
+		end)
+	end
+	while Info.Wait and not Closed and Frame.Parent and not Library.Unloaded do
+		task.wait()
+	end
+	return false
 end
 
 --// 13. Unload \\---------------------------------------------------------------------------

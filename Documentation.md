@@ -305,3 +305,27 @@ Library:AskKey({
 | `SaveKey` | `true` | Remember the key for next time |
 
 The screen alone does not protect a script: anyone can skip code that runs on their own PC. The protection comes from Junkie, which only hands out the Script tab's code for a valid key.
+
+## Supported executors
+
+Shows a popup when the player's executor is not in your list. Put it right after you load the library:
+
+```lua
+Library:CheckExecutor({
+	Supported = { "Madium", "Another executor" },
+})
+```
+
+Capital letters don't matter, and part of a name is enough: `"Madium"` also matches `"Madium 2.1"`. The function returns `true` if the executor is supported.
+
+- **I understand** closes the popup. It shows again next time.
+- **Ignore** closes it and does not show it again for that executor.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `Supported` | `{}` | Executor names |
+| `Title`, `Text` | | Your own wording |
+| `Wait` | `false` | Hold the script until a button is pressed |
+| `Callback` | | Runs with the name of the pressed button |
+
+`Library:GetExecutor()` returns the name of the executor, or `"Unknown"`.
