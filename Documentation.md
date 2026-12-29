@@ -201,7 +201,9 @@ Library:SetTheme("Aurora")
 Library:SetGlass(true)
 ```
 
-Dusk, Midnight, Onyx, Rose, Crimson, Ocean, Aqua, Amethyst, Emerald, Toxic, Solar, Frost, Light, Lunar, Alpine, Ember, Aurora, Obsidian.
+Dusk, Midnight, Onyx, Rose, Crimson, Ocean, Aqua, Amethyst, Emerald, Toxic, Solar, Frost, Light, Lunar, Alpine, Ember, Aurora, Obsidian, Glass.
+
+**Glass** is a black see-through theme with pink buttons, soft glows and the game blurred behind the window. `SetGlass(true)` gives any theme the same blur. The blur shows at graphics quality 8 and up. Set `Library.GlassBlur = false` to keep the glass without the blur.
 
 Add your own with background, main, accent, outline and text colors:
 

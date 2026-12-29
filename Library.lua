@@ -69,7 +69,7 @@ local Labels, Buttons, Toggles, Options = {}, {}, {}, {}
 local ART = "rbxassetid://80379644815216" -- 2x2 sheet with the four landscape pictures
 local ThemeOrder = {
 	"Dusk", "Midnight", "Onyx", "Rose", "Crimson", "Ocean", "Aqua", "Amethyst", "Emerald", "Toxic",
-	"Solar", "Frost", "Light", "Lunar", "Alpine", "Ember", "Aurora", "Obsidian",
+	"Solar", "Frost", "Light", "Lunar", "Alpine", "Ember", "Aurora", "Obsidian", "Glass",
 }
 local Themes = {
 	Dusk = { "101116", "262935", "b7a5ff", "303340", "f6f6fa" },
@@ -90,6 +90,7 @@ local Themes = {
 	Ember = { "1c1213", "3b2624", "ff9364", "4d3431", "fff2ec", V2(514, 2) },
 	Aurora = { "0c1a1b", "1a3739", "62e6c9", "274c4d", "eafbf7", V2(514, 258) },
 	Obsidian = { "0f0f0f", "191919", "7d55ff", "282828", "ffffff" },
+	Glass = { "191919", "080808", "ea9cff", "3c3a3e", "ffffff", Glass = true },
 }
 
 local Library = {
@@ -176,6 +177,8 @@ local Library = {
 
 	IsLightTheme = false,
 	Glass = false,
+	MinBlurQuality = 8,
+	GlassBlur = true, -- blur the game behind the window while glass is on
 	ThemeName = "Dusk",
 	Themes = Themes,
 	ThemeOrder = ThemeOrder,
@@ -241,6 +244,14 @@ local function RefreshDerived()
 	Derived.FaintColor = Text:Lerp(Back, 0.48)
 	Derived.SoftAccent = Main:Lerp(Accent, 0.16)
 	Derived.OnAccent = Luminance(Accent) > 0.55 and Color(18, 16, 28) or Color3.new(1, 1, 1)
+
+	-- The Glass theme has buttons in the accent color.
+	local Filled = Library.GlassTheme
+	Derived.ButtonColor = Filled and Accent or Main
+	Derived.ButtonHover = Filled and Accent:Lerp(Scheme.WhiteColor, 0.25) or Derived.HoverColor
+	Derived.ButtonText = Filled and Derived.OnAccent or Text
+	Derived.ButtonIcon = Filled and Derived.OnAccent or Accent
+	Derived.ButtonRisk = Filled and Color(140, 10, 34) or Scheme.RedColor
 
 	if typeof(Scheme.Font) == "EnumItem" then
 		Scheme.Font = Font.fromEnum(Scheme.Font)
@@ -353,6 +364,24 @@ end
 
 local function Stroke(Parent, Key, Transparency)
 	return New("UIStroke", { Color = Key or "OutlineColor", Transparency = Transparency or 0, Parent = Parent })
+end
+
+-- Soft shadow or glow that only shows on glass. Skipped on clients without UIShadow.
+local function Glow(Parent, Key, Blur, Transparency, Inset, Mode)
+	pcall(function()
+		New("UIShadow", {
+			Color = Key, BlurRadius = UDim.new(0, Blur), Transparency = Transparency, Inset = Inset == true, ZIndex = 0,
+			Mode = Mode or Enum.ApplyShadowMode.Shape,
+			Enabled = function()
+				return Library.Glass
+			end,
+			Parent = Parent,
+		})
+	end)
+end
+
+local function FieldAlpha()
+	return Library.Glass and 0.45 or 0
 end
 
 local function Pad(Parent, Left, Top, Right, Bottom)
@@ -2599,18 +2628,21 @@ local function CreateButton(Group, Args, MainButton)
 		List(Row, 8, "X", { HorizontalFlex = Enum.UIFlexAlignment.Fill })
 	end
 	Button.Row = Row
-	local Base = New("TextButton", { BackgroundColor3 = "MainColor", Size = Scale(0, 1), LayoutOrder = MainButton and 1 or 0, Parent = Row })
+	local Base = New("TextButton", { BackgroundColor3 = "ButtonColor", Size = Scale(0, 1), LayoutOrder = MainButton and 1 or 0, Parent = Row })
 	Corner(Base, 0.55)
 	Button.Stroke = Stroke(Base)
-	Hover(Base, "MainColor", "HoverColor")
+	Hover(Base, "ButtonColor", "ButtonHover")
+	Glow(Base, "DarkColor", 2, 0, true)
+	Glow(Base, "DarkColor", 12, 0.5)
+	Glow(Base, "AccentColor", 14, 0.6)
 
 	local Content = New("Frame", { BackgroundTransparency = 1, Size = Scale(1, 1), Parent = Base })
 	Pad(Content, 10, 0)
 	List(Content, 7, "X", { HorizontalAlignment = Enum.HorizontalAlignment.Center })
-	Button.IconImage = IconLabel(Button.Icon, 15, Button.Risky and "RedColor" or "AccentColor", { Visible = Button.Icon ~= nil, Parent = Content })
+	Button.IconImage = IconLabel(Button.Icon, 15, Button.Risky and "ButtonRisk" or "ButtonIcon", { Visible = Button.Icon ~= nil, Parent = Content })
 	Button.Label = New("TextLabel", {
 		AutomaticSize = Enum.AutomaticSize.X, Size = Scale(0, 1), Text = Button.Text, Visible = Button.Text ~= "",
-		TextColor3 = Button.Risky and "RedColor" or "FontColor", LayoutOrder = 1, Parent = Content,
+		TextColor3 = Button.Risky and "ButtonRisk" or "ButtonText", LayoutOrder = 1, Parent = Content,
 	})
 	Button.AddonHolder = New("Frame", {
 		AnchorPoint = V2(1, 0), Position = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.X, Size = Scale(0, 1),
@@ -2654,19 +2686,19 @@ local function CreateButton(Group, Args, MainButton)
 			-- First click asks, second click runs.
 			Button.Locked = true
 			Button.Label.Text = "Are you sure?"
-			Apply(Button.Label, { TextColor3 = "AccentColor" })
+			Apply(Button.Label, { TextColor3 = "ButtonIcon" })
 			task.delay(1.5, function()
 				if Button.Locked and not Button.Destroyed then
 					Button.Locked = false
 					Button.Label.Text = Button.Text
-					Apply(Button.Label, { TextColor3 = Button.Risky and "RedColor" or "FontColor" })
+					Apply(Button.Label, { TextColor3 = Button.Risky and "ButtonRisk" or "ButtonText" })
 				end
 			end)
 			return
 		elseif Button.DoubleClick then
 			Button.Locked = false
 			Button.Label.Text = Button.Text
-			Apply(Button.Label, { TextColor3 = Button.Risky and "RedColor" or "FontColor" })
+			Apply(Button.Label, { TextColor3 = Button.Risky and "ButtonRisk" or "ButtonText" })
 		end
 		Library:SafeCallback(Button.Func)
 	end)
@@ -2693,9 +2725,11 @@ local function CreateField(Object, FieldClass)
 		Size = UDim2.new(1, 0, 0, 16), Text = Object.Text or "", Visible = Object.Text ~= nil,
 		TextTruncate = Enum.TextTruncate.AtEnd, Parent = Holder,
 	})
-	local Field = New(FieldClass, { BackgroundColor3 = "MainColor", Size = UDim2.new(1, 0, 0, 32), LayoutOrder = 1, Parent = Holder })
+	local Field = New(FieldClass, { BackgroundColor3 = "MainColor", BackgroundTransparency = FieldAlpha, Size = UDim2.new(1, 0, 0, 32), LayoutOrder = 1, Parent = Holder })
 	Corner(Field, 0.55)
 	local Line = Stroke(Field)
+	Glow(Field, "WhiteColor", 2, 0.7, true)
+	Glow(Field, "DarkColor", 5, 0.5)
 	local Right = New("Frame", {
 		AnchorPoint = V2(1, 0), Position = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.X, Size = Scale(0, 1),
 		BackgroundTransparency = 1, Parent = Field,
@@ -3605,7 +3639,7 @@ function BaseGroupbox:AddDependencyBox()
 end
 
 local function CardAlpha()
-	return Library.Glass and 0.35 or Library.HasPicture and 0.12 or 0
+	return Library.Glass and 0.6 or Library.HasPicture and 0.12 or 0
 end
 
 local function Card(Parent)
@@ -4013,6 +4047,20 @@ function Library:SetTheme(Theme, Instant)
 		Library.Window:SetBackgroundImage(typeof(Data[6]) == "Vector2" and { Url = ART, ImageRectOffset = Data[6], ImageRectSize = V2(508, 252) } or Data[6] or "")
 	end
 
+	-- Themes can bring their own glass and font. The old ones come back with the next theme.
+	local Saved = Library.BeforeTheme
+	if Data.Glass or Data.Font then
+		Library.BeforeTheme = Saved or { Glass = Library.Glass, Font = Scheme.Font }
+		Scheme.Font = Data.Font and Font.fromEnum(Data.Font) or Library.BeforeTheme.Font
+		Library.GlassTheme = Data.Glass == true
+		Library:SetGlass(Data.Glass or Library.BeforeTheme.Glass)
+	elseif Saved then
+		Library.BeforeTheme = nil
+		Scheme.Font = Saved.Font
+		Library.GlassTheme = false
+		Library:SetGlass(Saved.Glass)
+	end
+
 	local Run, Last = {}, table.clone(From)
 	Library.ThemeRun = Run -- a newer theme change cancels this one
 	local function Step(Alpha)
@@ -4066,6 +4114,63 @@ end
 function Library:SetGlass(Enabled)
 	Library.Glass = Enabled == true
 	Library:UpdateColorsUsingRegistry()
+end
+
+-- Blur behind the window. UIBlur is Roblox's own and starts working by itself once it is out of beta.
+-- Until then a thin glass part in front of the camera, cut to the window's size, gets the same look.
+local BlurPart, BlurFocus
+local BlurBinding = "KovariteBlur" .. string.sub(tostring({}), 10)
+
+function Library:ClearBlur()
+	if BlurPart then
+		BlurPart:Destroy()
+		BlurFocus:Destroy()
+		BlurPart, BlurFocus = nil, nil
+	end
+end
+
+-- Low graphics settings can't blur, and the glass part would only add glare there. Automatic can't be read, so it counts as fine.
+local function CanBlur()
+	local Success, Level = pcall(function()
+		return UserSettings():GetService("UserGameSettings").SavedQualityLevel.Value
+	end)
+	return not Success or Level == 0 or Level >= Library.MinBlurQuality
+end
+
+local function SetupBlur(Main)
+	local Built, Native = pcall(Instance.new, "UIBlur")
+	if Built then
+		Native.Enabled, Native.Parent = false, Main
+	end
+	RunService:BindToRenderStep(BlurBinding, Enum.RenderPriority.Last.Value, function()
+		if Library.Unloaded then
+			RunService:UnbindFromRenderStep(BlurBinding)
+			return
+		end
+		local Camera, Size = workspace.CurrentCamera, Main.AbsoluteSize
+		local Show = Library.Glass and Library.GlassBlur and Main.Visible and Camera ~= nil and Size.X > 30 and Size.Y > 30
+		if Built and Native.Enabled ~= Show then
+			Native.Enabled = Show
+		end
+		if not Show or not CanBlur() then
+			Library:ClearBlur()
+			return
+		end
+		if not (BlurPart and BlurPart.Parent and BlurFocus.Parent) then
+			Library:ClearBlur()
+			BlurPart = Instance.new("Part")
+			BlurPart.Anchored, BlurPart.CanCollide, BlurPart.CanQuery, BlurPart.CanTouch, BlurPart.CastShadow = true, false, false, false, false
+			BlurPart.Material, BlurPart.Transparency, BlurPart.Color = Enum.Material.Glass, 0.98, Color3.new(1, 1, 1)
+			BlurFocus = Instance.new("DepthOfFieldEffect")
+			BlurFocus.FarIntensity, BlurFocus.NearIntensity, BlurFocus.FocusDistance, BlurFocus.InFocusRadius = 0, 1, 51.6, 50
+			BlurPart.Parent, BlurFocus.Parent = Camera, Camera
+		end
+		local View, Depth = Camera.ViewportSize, 0.25
+		local Unit = 2 * Depth * math.tan(math.rad(Camera.FieldOfView) / 2) / View.Y -- studs per pixel at that depth
+		local Middle = Main.AbsolutePosition + Size / 2 + GuiService:GetGuiInset() - View / 2
+		BlurPart.Size = Vector3.new((Size.X - 6) * Unit, (Size.Y - 6) * Unit, 0.001) -- a bit smaller, so it stays inside the round corners
+		BlurPart.CFrame = Camera.CFrame * CFrame.new(Middle.X * Unit, -Middle.Y * Unit, -Depth)
+	end)
 end
 
 local function SetAlwaysOnTop(Enabled)
@@ -4134,13 +4239,16 @@ function Library:CreateWindow(Info)
 		Name = "Window", BackgroundColor3 = "BackgroundColor", Active = true, Visible = false, Size = Offset(Width, Height),
 		AnchorPoint = Info.Center and V2(0.5, 0.5) or Vector2.zero, Position = Info.Center and Scale(0.5, 0.5) or Info.Position or Offset(12, 12),
 		BackgroundTransparency = function()
-			return Library.Glass and 0.18 or 0
+			return Library.Glass and 0.48 or 0
 		end, Parent = ScreenGui,
 	})
 	Corner(Main, 1)
 	Stroke(Main)
 	AddScale(Main)
 	Window.MainFrame, Library.WindowContainer = Main, Main
+	SetupBlur(Main)
+	Glow(Main, "DarkColor", 20, 0.4)
+	Glow(Main, "WhiteColor", 4, 0.5, true)
 
 	local Picture = New("ImageLabel", {
 		Size = Scale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageTransparency = 0.62, ZIndex = 0, Visible = false, Parent = Main,
@@ -4150,7 +4258,7 @@ function Library:CreateWindow(Info)
 	-- Sidebar
 	local Sidebar = New("Frame", {
 		BackgroundColor3 = "SideColor", BackgroundTransparency = function()
-			return Library.Glass and 0.35 or Library.HasPicture and 0.1 or 0
+			return Library.Glass and 0.6 or Library.HasPicture and 0.1 or 0
 		end, Parent = Main,
 	})
 	local SideCorner = New("UICorner", { CornerRadius = UDim.new(0, 0), Parent = Sidebar })
@@ -4170,6 +4278,7 @@ function Library:CreateWindow(Info)
 		FontFace = "FontBold", TextSize = 18, Size = Scale(0, 1), Text = Info.Title, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 1, Parent = Brand,
 	})
 	Flex(Title)
+	Glow(Title, "AccentColor", 8, 0.35, false, Enum.ApplyShadowMode.Text)
 
 	local Profile = New("Frame", {
 		AnchorPoint = V2(0, 1), Position = Scale(0, 1), Size = UDim2.new(1, -1, 0, 60), BackgroundTransparency = 1, Visible = Info.Profile, Parent = Sidebar,
@@ -4234,7 +4343,7 @@ function Library:CreateWindow(Info)
 	})
 
 	local SearchHolder = New("Frame", {
-		BackgroundColor3 = "MainColor", Size = Offset(math.clamp(Width * 0.24, 120, 210), 32), LayoutOrder = 2, Visible = not Info.DisableSearch, Parent = Header,
+		BackgroundColor3 = "MainColor", BackgroundTransparency = FieldAlpha, Size = Offset(math.clamp(Width * 0.24, 120, 210), 32), LayoutOrder = 2, Visible = not Info.DisableSearch, Parent = Header,
 	})
 	Corner(SearchHolder, 0.6)
 	local SearchStroke = Stroke(SearchHolder)
@@ -4281,12 +4390,15 @@ function Library:CreateWindow(Info)
 						Library:SetTheme(Name)
 					end)
 				end
-				local GlassButton = New("TextButton", { BackgroundColor3 = "MainColor", Size = UDim2.new(1, 0, 0, 30), Text = "Glass effect", TextSize = 13, LayoutOrder = 2, Parent = Frame })
+				local GlassButton = New("TextButton", { BackgroundColor3 = "MainColor", Size = UDim2.new(1, 0, 0, 30), Text = "Glass effect", TextSize = 13, LayoutOrder = 2, Parent = Frame,
+					TextColor3 = function()
+						return Library.Glass and Scheme.AccentColor or Scheme.FontColor
+					end,
+				})
 				Corner(GlassButton, 0.5)
 				Hover(GlassButton, "MainColor", "HoverColor")
 				GlassButton.MouseButton1Click:Connect(function()
 					Library:SetGlass(not Library.Glass)
-					Apply(GlassButton, { TextColor3 = Library.Glass and "AccentColor" or "FontColor" })
 				end)
 			end,
 		})
@@ -5190,9 +5302,8 @@ function Library:CreateWindow(Info)
 	elseif Info.BackgroundImage then
 		Library:SetBackgroundImage(Info.BackgroundImage)
 	end
-	Library.Glass = Info.Glass == true
-	if Library.Glass then
-		Library:UpdateColorsUsingRegistry()
+	if Info.Glass then
+		Library:SetGlass(true)
 	end
 	Library.AddHomePage(Window)
 	if Info.Home then
@@ -5995,6 +6106,7 @@ function Library:Unload()
 	CloseMenus()
 	local Window, WasOpen = Library.Window, Library.Toggled
 	Library.Unloaded, Library.Toggled = true, false
+	Library:ClearBlur()
 	for _, Connection in Library.Signals do
 		if typeof(Connection) == "RBXScriptConnection" then
 			Connection:Disconnect()

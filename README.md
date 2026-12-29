@@ -48,7 +48,7 @@ Next: [copy any control](Documentation.md) · [see everything in one script](Exa
 | | |
 |---|---|
 | **Home page** | Your Roblox profile, friends online and in the server, ping, FPS, Discord invite, rejoin, changelog |
-| **Live themes** | 18 themes that fade in while the menu is open, four of them with pictures, plus a glass effect |
+| **Live themes** | 19 themes that fade in while the menu is open, four of them with pictures, plus a glass effect that blurs the game behind the menu |
 | **Controls** | Toggle, checkbox, slider, dropdown, input, button, keybind, color picker, progress, image, video, 3D viewport |
 | **Layout** | Tabs, sub tabs, categories, tabboxes, collapsing cards, cards that float outside the window |
 | **Saving** | Configs, autoload, custom themes and a default theme |
