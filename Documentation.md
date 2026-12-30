@@ -331,3 +331,7 @@ Capital letters don't matter, and part of a name is enough: `"Madium"` also matc
 | `Callback` | | Runs with the name of the pressed button |
 
 `Library:GetExecutor()` returns the name of the executor, or `"Unknown"`.
+
+## Popups match the menu
+
+The key screen, the executor warning and notifications use the same theme as the menu, even when they come from a separate `loadstring` of the library. If the menu isn't open yet, they use the theme from last time, saved in `Kovarite/last-theme.json`. For a player's very first run, pass `Theme = "Onyx"` to `AskKey` to choose how the key screen looks.

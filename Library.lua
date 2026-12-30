@@ -433,6 +433,7 @@ function Library:RemoveFromRegistry(Object)
 	Library.Registry[Object] = nil
 end
 
+local ShareTheme
 function Library:UpdateColorsUsingRegistry()
 	if Library.Unloaded then
 		return
@@ -452,6 +453,108 @@ function Library:UpdateColorsUsingRegistry()
 			end
 		end
 	end
+	if Library.Window then
+		ShareTheme()
+	end
+end
+
+-- Scripts often load the library twice: once for the key screen or a warning, once for the menu.
+-- The copy with the menu shares its colors here, and popups from the other copies follow them.
+local THEME_KEYS = { "BackgroundColor", "MainColor", "AccentColor", "OutlineColor", "FontColor" }
+local THEME_FILE = "Kovarite/last-theme.json"
+local SharedTheme = getgenv().KovariteTheme or { Copies = {} }
+getgenv().KovariteTheme = SharedTheme
+local OwnTheme -- this copy's colors, kept while a popup borrows the menu's
+local Followers = 0
+
+local function ReadTheme()
+	local Data = { Glass = Library.Glass, GlassTheme = Library.GlassTheme, Font = { Scheme.Font.Family, Scheme.Font.Weight.Name, Scheme.Font.Style.Name } }
+	for _, Key in THEME_KEYS do
+		Data[Key] = Scheme[Key]:ToHex()
+	end
+	return Data
+end
+
+local function UseTheme(Data)
+	local Success, New = pcall(function() -- the file may be damaged: check all of it before using any
+		local Result = { Font = Font.new(Data.Font[1], Enum.FontWeight[Data.Font[2]], Enum.FontStyle[Data.Font[3]]) }
+		for _, Key in THEME_KEYS do
+			Result[Key] = Color3.fromHex(Data[Key])
+		end
+		return Result
+	end)
+	if Success then
+		for Key, Value in New do
+			Scheme[Key] = Value
+		end
+		Library.Glass, Library.GlassTheme = Data.Glass == true, Data.GlassTheme == true
+		Library:UpdateColorsUsingRegistry()
+	end
+end
+
+function ShareTheme()
+	local Json = HttpService:JSONEncode(ReadTheme())
+	if SharedTheme.Json == Json then
+		return
+	end
+	SharedTheme.Json = Json
+	for _, Follow in table.clone(SharedTheme.Copies) do
+		pcall(Follow)
+	end
+	task.delay(1, function() -- remembered for the next key screen, once the colors settle
+		if SharedTheme.Json == Json then
+			pcall(function()
+				if not isfolder("Kovarite") then
+					makefolder("Kovarite")
+				end
+				writefile(THEME_FILE, Json)
+			end)
+		end
+	end)
+end
+
+local function BorrowTheme()
+	local Success, Data = pcall(function()
+		return HttpService:JSONDecode(SharedTheme.Json or readfile(THEME_FILE))
+	end)
+	if Success and type(Data) == "table" then
+		UseTheme(Data)
+	end
+end
+
+local function ReturnTheme()
+	SharedTheme.Copies[Library] = nil
+	if OwnTheme then
+		local Data = OwnTheme
+		OwnTheme = nil
+		if Library.ScreenGui then
+			Library.ScreenGui.DisplayOrder -= 1
+		end
+		UseTheme(Data)
+	end
+end
+
+local function FollowTheme(Popup)
+	if Library.Window then
+		return -- same copy as the menu, so it has the right colors already
+	end
+	Followers += 1
+	Popup.Destroying:Connect(function()
+		Followers -= 1
+		if Followers == 0 then
+			ReturnTheme()
+		end
+	end)
+	if not OwnTheme then
+		OwnTheme = ReadTheme()
+		Library.ScreenGui.DisplayOrder += 1 -- in front of the menu
+		SharedTheme.Copies[Library] = BorrowTheme
+		BorrowTheme()
+	end
+end
+
+local function PopupAlpha()
+	return Library.Glass and 0.15 or 0
 end
 
 function Library:SetFont(FontFace)
@@ -1360,8 +1463,9 @@ function Library:Notify(Info, Time, SoundId, Volume)
 	})
 	local Holder = New("Frame", {
 		BackgroundColor3 = "CardColor", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-		Position = Scale(NotifyLeft() and -1.2 or 1.2, 0), Parent = Slot,
+		BackgroundTransparency = PopupAlpha, Position = Scale(NotifyLeft() and -1.2 or 1.2, 0), Parent = Slot,
 	})
+	FollowTheme(Holder)
 	Corner(Holder, 0.75)
 	Stroke(Holder)
 
@@ -4033,6 +4137,7 @@ function Library:SetTheme(Theme, Instant)
 	if not Data then
 		return false, "Theme not found"
 	end
+	ReturnTheme()
 	if type(Theme) == "string" then
 		Library.ThemeName = Theme
 	end
@@ -4189,6 +4294,7 @@ function Library:SetBackgroundImage(Image)
 end
 
 function Library:CreateWindow(Info)
+	ReturnTheme()
 	Info = Library:Validate(Info, {
 		Title = "Kovarite", Footer = "", AutoShow = true, Center = true, Resizable = true, AlwaysOnTop = false, GlobalSearch = true,
 		IconSize = Offset(28, 28), NotifySide = "Right", ShowCustomCursor = false, ShowMobileButtons = true, MobileButtonsSide = "Left",
@@ -5305,6 +5411,7 @@ function Library:CreateWindow(Info)
 	if Info.Glass then
 		Library:SetGlass(true)
 	end
+	Library:UpdateColorsUsingRegistry() -- shares the theme even when none was picked
 	Library.AddHomePage(Window)
 	if Info.Home then
 		Window:AddHomeTab(type(Info.Home) == "table" and Info.Home or {})
@@ -5864,8 +5971,10 @@ function Library:AskKey(Info)
 	local Done, Accepted, Busy = false, nil, false
 	local Frame = New("Frame", {
 		Name = "KeyScreen", AnchorPoint = V2(0.5, 0.5), Position = Scale(0.5, 0.5), Size = UDim2.new(1, -24, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = "BackgroundColor", Active = true, ZIndex = 60, Parent = ScreenGui,
+		BackgroundColor3 = "BackgroundColor", BackgroundTransparency = PopupAlpha, Active = true, ZIndex = 60, Parent = ScreenGui,
 	})
+	FollowTheme(Frame)
+	Glow(Frame, "DarkColor", 20, 0.4)
 	Corner(Frame, 1)
 	Stroke(Frame)
 	AddScale(Frame)
@@ -5887,7 +5996,7 @@ function Library:AskKey(Info)
 		})
 	end
 	Line(1, Info.Text, "SubColor")
-	local Field = New("Frame", { BackgroundColor3 = "MainColor", Size = UDim2.new(1, 0, 0, 38), LayoutOrder = 2, Parent = Frame })
+	local Field = New("Frame", { BackgroundColor3 = "MainColor", BackgroundTransparency = FieldAlpha, Size = UDim2.new(1, 0, 0, 38), LayoutOrder = 2, Parent = Frame })
 	Corner(Field, 0.6)
 	Stroke(Field)
 	local KeyBox = New("TextBox", {
@@ -5910,7 +6019,9 @@ function Library:AskKey(Info)
 			LayoutOrder = Order, Parent = Row,
 		})
 		Corner(Button, 0.6)
-		if not Main then
+		if Main then
+			Glow(Button, "AccentColor", 14, 0.6)
+		else
 			Stroke(Button)
 		end
 		Flex(Button)
@@ -6022,9 +6133,11 @@ function Library:CheckExecutor(Info)
 		Old:Destroy()
 	end
 	local Frame = New("Frame", {
-		Name = "ExecutorWarning", AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, -12), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 70,
+		Name = "ExecutorWarning", AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, -12), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 70, BackgroundTransparency = PopupAlpha,
 		Size = UDim2.new(1, -24, 0, 0), BackgroundColor3 = "BackgroundColor", Active = true, Parent = ScreenGui,
 	})
+	FollowTheme(Frame)
+	Glow(Frame, "DarkColor", 20, 0.4)
 	Corner(Frame, 1)
 	Stroke(Frame)
 	AddScale(Frame)
@@ -6056,7 +6169,9 @@ function Library:CheckExecutor(Info)
 			Modal = true, LayoutOrder = Order, Parent = Row, -- Modal frees the mouse in first person games
 		})
 		Corner(Button, 0.6)
-		if not Main then
+		if Main then
+			Glow(Button, "AccentColor", 14, 0.6)
+		else
 			Stroke(Button)
 		end
 		Flex(Button)
